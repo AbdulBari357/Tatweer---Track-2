@@ -10,7 +10,7 @@ Visitors buy dates, honey or crafts at a stall in Al Dhafra, drive home, and the
 
 Built by team CODEV - Alpha for the Tatweer Hackathon, Track 2.
 
-**Contents:** [How it works](#how-it-works) · [Screenshots](#screenshots) · [Try the demo](#try-the-demo) · [How to use it](#how-to-use-it) · [Features](#features) · [Run it](#run-it) · [Put it online](#put-it-online) · [Privacy and security](#privacy-and-security)
+**Contents:** [How it works](#how-it-works) · [Screenshots](#screenshots) · [Try the demo](#try-the-demo) · [How to use it](#how-to-use-it) · [Features](#features) · [Run it](#run-it) · [Put it online](#put-it-online) · [Privacy and security](#privacy-and-security) · [Licence](#licence)
 
 ## How it works
 
@@ -136,6 +136,10 @@ web/src        Web app: pages, drawings in art/, texts in locales/
 docs           Privacy and law, comparison, screenshots
 ```
 
-The design takes its colours from Liwa at dusk and its patterns from Al Sadu weaving. The logo joins two woven hooks: the producer and the visitor, each turning back to the other. The fonts are El Messiri and IBM Plex Sans Arabic (SIL Open Font License).
+The design takes its colours from Liwa at dusk and its patterns from Al Sadu weaving. The logo joins two woven hooks: the producer and the visitor, each turning back to the other.
 
-[MIT licence](LICENSE)
+## Licence
+
+© 2026 CODEV - Alpha. All rights reserved.
+
+The fonts, El Messiri and IBM Plex Sans Arabic, are under the SIL Open Font License.

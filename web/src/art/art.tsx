@@ -10,6 +10,15 @@ export const Logo = ({ className = "size-11" }: { className?: string }) => (
   </svg>
 );
 
+/** The name in both scripts. On phones only the reader's language is shown. */
+export const Wordmark = () => (
+  <span className="flex items-center gap-3 font-display leading-none">
+    <span lang="en" className="-me-[0.24em] text-[1.2rem] tracking-[0.24em] rtl:max-sm:hidden">AWDAH</span>
+    <span aria-hidden className="h-6 w-px bg-white/30 max-sm:hidden" />
+    <span lang="ar" className="relative -top-0.5 text-[1.7rem] text-honey ltr:max-sm:hidden">عودة</span>
+  </span>
+);
+
 const Art = ({ className = "size-16", children }: { className?: string; children: React.ReactNode }) => (
   <svg viewBox="0 0 64 64" aria-hidden className={className} fill="none" stroke="#3a1a12" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
     {children}

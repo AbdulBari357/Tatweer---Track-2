@@ -8,7 +8,7 @@
 | Nativ, Akshaak, Waha | Sell Emirati and handmade products online | Buyers find products on the site, not through the stall they visited |
 | Ma'an community programmes | Training and markets for families | Give producers a place to sell, not a way to keep the buyer |
 
-## How Return differs
+## How Awdah differs
 
 - It starts at the stall, at the moment the visitor already likes the product.
 - The producer owns the customer list and can take it away at any time.

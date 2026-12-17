@@ -8,7 +8,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./return.db")
+DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./awdah.db")
 for prefix in ("postgres://", "postgresql://"):  # hosted databases use either form
     if DATABASE_URL.startswith(prefix):
         DATABASE_URL = "postgresql+psycopg://" + DATABASE_URL[len(prefix):]

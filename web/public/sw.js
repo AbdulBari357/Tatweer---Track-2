@@ -1,6 +1,6 @@
 // Keeps the app itself on the phone, so a producer can add customers with no signal.
 // API answers are never stored here.
-const CACHE = "return-2";
+const CACHE = "awdah-1";
 
 async function saveApp() {
   const cache = await caches.open(CACHE);

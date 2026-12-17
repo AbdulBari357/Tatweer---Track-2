@@ -41,10 +41,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Build the web app and server image
-        run: docker build -t return .
+        run: docker build -t awdah .
       - name: Start it and open the demo shop
         run: |
-          docker run -d --name return -p 8000:8000 -e DATABASE_URL=sqlite:////tmp/return.db return
+          docker run -d --name awdah -p 8000:8000 -e DATABASE_URL=sqlite:////tmp/awdah.db awdah
           curl --retry 20 --retry-delay 1 --retry-all-errors -fsS localhost:8000/api/health
           curl -fsS localhost:8000/api/shops/demo
           curl -fsS localhost:8000/s/demo | grep '<div id="root">'

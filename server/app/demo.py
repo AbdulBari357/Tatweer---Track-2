@@ -32,7 +32,7 @@ def reset(s: Session, today: date) -> None:
     shop = Shop(
         slug=SLUG, token=TOKEN, name="Demo: Liwa Date Farm", owner="Demo family", phone="demo",
         town="liwa", category="dates", place="Demo stall, Liwa Festival",
-        story="A made-up shop that shows how Return works. Scan, join, and order again from home.",
+        story="A made-up shop that shows how Awdah works. Scan, join, and order again from home.",
         offer="10% off your first order from home", licence="DEMO-0000",
         returns="Return unopened products within 7 days for a full refund.", lang="en", status="listed", demo=True,
         joined_on=today - timedelta(days=50), consent_version=CONSENT_VERSION,

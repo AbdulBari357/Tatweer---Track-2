@@ -1,6 +1,6 @@
 # Privacy, UAE law and security
 
-This shows how Return was designed around UAE rules. It is not legal advice, and no lawyer has reviewed it yet.
+This shows how Awdah was designed around UAE rules. It is not legal advice, and no lawyer has reviewed it yet.
 
 ## UAE rules and what the app does
 

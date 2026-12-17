@@ -1,14 +1,14 @@
-<p align="center"><img src="web/public/icon.svg" width="96" alt="Return logo"></p>
+<p align="center"><img src="web/public/icon.svg" width="96" alt="Awdah logo"></p>
 
-<h1 align="center">Return | عودة</h1>
+<h1 align="center">Awdah | عودة</h1>
 
 <p align="center">Take Al Dhafra home, and order it again.</p>
 
 <p align="center"><strong>Live: <a href="https://awdah.onrender.com">awdah.onrender.com</a></strong></p>
 
-![Return home page](docs/screenshots/home.png)
+![Awdah home page](docs/screenshots/home.png)
 
-Visitors buy dates, honey or crafts at a stall in Al Dhafra, drive home, and the producer never hears from them again. Return keeps that link: the visitor scans a code at the stall and can order again from home.
+Visitors buy dates, honey or crafts at a stall in Al Dhafra, drive home, and the producer never hears from them again. Awdah keeps that link: the visitor scans a code at the stall and can order again from home.
 
 Built by team CODEV - Alpha for the Tatweer Hackathon, Track 2.
 
@@ -127,7 +127,7 @@ A free Render server sleeps when idle, so the first visit can take about a minut
 - Private links are random and hidden from logs. Requests per address are limited.
 - Fonts and pictures are served by the app itself.
 
-Details: [Privacy, UAE law and security](docs/PRIVACY-AND-LAW.md). See also [what already exists and how Return differs](docs/COMPARISON.md).
+Details: [Privacy, UAE law and security](docs/PRIVACY-AND-LAW.md). See also [what already exists and how Awdah differs](docs/COMPARISON.md).
 
 ## Built with
 

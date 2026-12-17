@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "Return",
+    "name": "Awdah",
     "other_language": "العربية",
     "privacy": "Privacy notice"
   },
@@ -80,7 +80,7 @@
     "phone": "WhatsApp number",
     "phone_hint": "Outside the UAE, start with your country code, such as +44.",
     "bought": "What did you buy today?",
-    "consent": "I agree that {{shop}} and Return keep my name, number and orders, so I can order again. I can delete them at any time.",
+    "consent": "I agree that {{shop}} and Awdah keep my name, number and orders, so I can order again. I can delete them at any time.",
     "consent_transfer": "I agree that this data is kept on servers outside the UAE.",
     "messages": "{{shop}} may send me reminders and offers on WhatsApp.",
     "read_privacy": "Read the privacy notice",
@@ -88,7 +88,7 @@
     "already": "This number already has a card here. Open it on the phone you used before, or ask the seller to send you your link."
   },
   "card": {
-    "saved": "Your card is ready. Find it again on this phone from the Return home page.",
+    "saved": "Your card is ready. Find it again on this phone from the Awdah home page.",
     "hello": "Hello {{name}}",
     "order_again": "Order again",
     "same": "Same as last time",
@@ -124,7 +124,7 @@
   "open": {
     "title": "Open your shop",
     "intro": "It is free and takes about 5 minutes. You get a QR code for your stall and your own customer list.",
-    "consent": "I agree that Return keeps these details and shows my shop, name and WhatsApp number to visitors.",
+    "consent": "I agree that Awdah keeps these details and shows my shop, name and WhatsApp number to visitors.",
     "responsible": "I have the licences and permits I need, and I am responsible for my products, prices and deliveries.",
     "consent_transfer": "I agree that this data is kept on servers outside the UAE.",
     "submit": "Open my shop"
@@ -151,7 +151,7 @@
     "offer_hint": "Check first if your offer needs a permit.",
     "saved": "Your details are saved.",
     "status_new": "Your shop works through its QR code and link. Our team checks it before it appears on the home page.",
-    "status_listed": "Your shop is on the Return home page.",
+    "status_listed": "Your shop is on the Awdah home page.",
     "status_blocked": "Our team has closed this shop.",
     "private_link": "Your private link",
     "private_hint": "This link opens your shop and customer list. Save it, and do not share it.",
@@ -298,7 +298,7 @@
   },
   "privacy": {
     "who_title": "Who we are",
-    "who": "Return is run by team CODEV - Alpha, a Tatweer Hackathon project. It connects visitors with producers in Al Dhafra. Each shop is run by its own seller.",
+    "who": "Awdah is run by team CODEV - Alpha, a Tatweer Hackathon project. It connects visitors with producers in Al Dhafra. Each shop is run by its own seller.",
     "what_title": "What we keep",
     "what": "Visitors: name, WhatsApp number, language, orders, feedback, and what you agreed to. Sellers: the details on the shop form. We count page visits without storing who visited. We use no advertising or tracking.",
     "why_title": "Why",
@@ -310,7 +310,7 @@
     "rights_title": "Your choices",
     "rights": "Open your card to see your data, stop messages or delete everything. To correct a mistake, delete your card and join again. Sellers can change, download or delete their shop. A seller who downloaded your number must also delete it if you ask. You can complain to the UAE data protection regulator.",
     "seller_title": "Buying from a seller",
-    "seller": "You buy from the seller, not from Return. The seller answers for the product, delivery, payment and refunds. Their licence number and return policy are on the shop page.",
+    "seller": "You buy from the seller, not from Awdah. The seller answers for the product, delivery, payment and refunds. Their licence number and return policy are on the shop page.",
     "contact_title": "Contact",
     "contact": "Ask the seller, or any member of team CODEV - Alpha."
   }

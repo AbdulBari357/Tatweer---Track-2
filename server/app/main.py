@@ -30,7 +30,7 @@ async def lifespan(_: FastAPI):
     yield
 
 
-app = FastAPI(title="Return API", lifespan=lifespan, docs_url="/api/docs", redoc_url=None,
+app = FastAPI(title="Awdah API", lifespan=lifespan, docs_url="/api/docs", redoc_url=None,
               openapi_url="/api/openapi.json")
 app.add_middleware(ProtectionMiddleware)
 

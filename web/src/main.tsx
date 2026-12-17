@@ -3,7 +3,7 @@ import { Component, StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { useTranslation } from "react-i18next";
 import { BrowserRouter, Link, Outlet, Route, Routes } from "react-router-dom";
-import { Logo } from "./art/art";
+import { Logo, Wordmark } from "./art/art";
 import i18n, { currentLang } from "./i18n";
 import "./index.css";
 import Card from "./pages/Card";
@@ -28,7 +28,7 @@ function Layout() {
     <div className="flex min-h-dvh flex-col">
       <header className="page bg-dusk text-white">
         <div className="flex items-center justify-between py-2.5">
-          <Link to="/" className="flex items-center gap-2.5 font-display text-2xl"><Logo />{t("app.name")}</Link>
+          <Link to="/" aria-label={t("app.name")} className="flex items-center gap-3"><Logo /><Wordmark /></Link>
           <button
             type="button"
             onClick={() => i18n.changeLanguage(currentLang() === "ar" ? "en" : "ar")}

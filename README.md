@@ -4,6 +4,8 @@
 
 <p align="center">Take Al Dhafra home, and order it again.</p>
 
+<p align="center"><strong>Live: <a href="https://awdah.onrender.com">awdah.onrender.com</a></strong></p>
+
 ![Return home page](docs/screenshots/home.png)
 
 Visitors buy dates, honey or crafts at a stall in Al Dhafra, drive home, and the producer never hears from them again. Return keeps that link: the visitor scans a code at the stall and can order again from home.
@@ -38,15 +40,17 @@ All names and numbers in these pictures are made up.
 
 ## Try the demo
 
-[Run the app](#run-it), then open these pages. The demo data is made up.
+Open these pages on the live site, or on your own copy after you [run the app](#run-it). The demo data is made up and resets itself.
+
+The site runs on a free plan, so the first visit after a quiet spell can take about a minute to load.
 
 | Page | Address |
 | --- | --- |
-| Shop, as a visitor sees it | `/s/demo` |
-| Visitor's card | `/c/demo-0` |
-| Producer's area | `/m/demo` |
-| Festival | `/e/demo` |
-| Organiser's results | `/o/demo` |
+| Shop, as a visitor sees it | [`/s/demo`](https://awdah.onrender.com/s/demo) |
+| Visitor's card | [`/c/demo-0`](https://awdah.onrender.com/c/demo-0) |
+| Producer's area | [`/m/demo`](https://awdah.onrender.com/m/demo) |
+| Festival | [`/e/demo`](https://awdah.onrender.com/e/demo) |
+| Organiser's results | [`/o/demo`](https://awdah.onrender.com/o/demo) |
 
 ## How to use it
 

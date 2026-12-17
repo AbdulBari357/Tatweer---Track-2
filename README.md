@@ -110,8 +110,8 @@ python -m pytest
 
 ## Put it online
 
-1. Create a Postgres database, for example on Supabase, and copy its session pooler address.
-2. On Render choose New, Blueprint, and pick this repository. `render.yaml` sets up the rest.
+1. Create a Postgres database, for example on Supabase in Central EU (Frankfurt), and copy its session pooler address.
+2. On Render choose New, Blueprint, and pick this repository. `render.yaml` sets up the rest, in Frankfurt next to the database.
 3. Fill in the values Render asks for: database address, team password, site address and a contact email for the privacy notice.
 
 A free Render server sleeps when idle, so the first visit can take about a minute.

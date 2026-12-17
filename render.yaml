@@ -4,6 +4,7 @@ services:
     name: return
     runtime: docker
     plan: free
+    region: frankfurt # nearest region to the UAE that Render offers
     healthCheckPath: /api/health
     envVars:
       - key: CLIENT_IP_HEADER # set by Render's edge, used for rate limits

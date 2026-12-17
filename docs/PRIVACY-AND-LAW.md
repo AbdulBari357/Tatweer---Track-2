@@ -23,11 +23,13 @@ This shows how Return was designed around UAE rules. It is not legal advice, and
 
 | Who | What | How long |
 | --- | --- | --- |
-| Visitor | Name, WhatsApp number, language, orders, choices | Until deleted, or 2 years without an order |
+| Visitor | Name, WhatsApp number, language, orders, feedback, choices | Until deleted, or 2 years without an order |
 | Seller | Shop form, products, photos | Until the seller deletes the shop |
-| Page visits | Daily totals only | With the shop |
+| Page visits | Totals only | With the shop or festival |
 
-Deleting a customer keeps the order amounts without the name, number or note. Render hosts the app and Supabase the database. Their own backups may keep deleted data for a short time.
+Who sees what: the seller sees their own customers. Our team sees results and feedback without names. A festival organiser sees totals for all stalls together, so a festival with only one or two stalls can reveal their sales.
+
+Deleting a customer keeps the order amounts and the yes or no answer, without the name, number, note or comment. Render hosts the app and Supabase the database. Their own backups may keep deleted data for a short time.
 
 ## Security
 

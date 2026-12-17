@@ -30,7 +30,7 @@ REQUESTS_PER_MINUTE = 600
 # without this, a crowd can hold every connection and block itself.
 AT_ONCE = 10
 
-_TOKEN = re.compile(r"(/(?:m|c|api/manage|api/cards)/)[^/]+")
+_TOKEN = re.compile(r"(/(?:m|c|o|api/manage|api/cards|api/organise)/)[^/]+")
 
 HEADERS = {
     "x-content-type-options": "nosniff",
@@ -108,7 +108,7 @@ class ProtectionMiddleware:
         path, started, status, body = scope["path"], time.monotonic(), 0, None
         line = f"{scope['method']} {_TOKEN.sub(r'\1***', path)}"
         headers = dict(HEADERS)
-        if path.startswith(("/m/", "/c/", "/team")):
+        if path.startswith(("/m/", "/c/", "/o/", "/team")):
             headers["x-robots-tag"] = "noindex"
 
         async def send_with_headers(message):

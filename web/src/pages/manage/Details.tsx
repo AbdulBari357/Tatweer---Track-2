@@ -3,8 +3,9 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { api, type ShopDetails } from "../../api";
+import { day } from "../../i18n";
 import { forgetShop } from "../../lib";
-import { Button, DeleteButton, Note, Panel, useAction } from "../../ui";
+import { Button, DeleteButton, Note, Panel, Tick, useAction } from "../../ui";
 import ShopForm from "../ShopForm";
 import { useManage } from "./Manage";
 
@@ -32,6 +33,24 @@ export default function Details() {
         }}
       />
       {saved && <Note>{t("details.saved")}</Note>}
+
+      {data.events.length > 0 && (
+        <Panel title={t("event.title")}>
+          <p>{t("event.join_hint")}</p>
+          {data.events.map((e) => (
+            <Tick
+              key={e.slug}
+              checked={e.joined}
+              onChange={(join) => run(async () => {
+                await (join ? api.joinEvent(token, e.slug) : api.leaveEvent(token, e.slug));
+                await reload();
+              })}
+            >
+              {t("event.at", { name: e.name, from: day(e.starts_on), to: day(e.ends_on) })}
+            </Tick>
+          ))}
+        </Panel>
+      )}
 
       <Panel title={t("details.private_link")}>
         <p>{t("details.private_hint")}</p>

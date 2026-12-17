@@ -5,10 +5,10 @@ import { useSearchParams } from "react-router-dom";
 import { api, photoUrl, type Product, type ProductDetails } from "../../api";
 import { money } from "../../i18n";
 import { parseNumber, toSmallJpeg } from "../../lib";
-import { Button, DeleteButton, Field, Note, Panel, Tick, inputLook, useAction } from "../../ui";
+import { Button, DeleteButton, Field, Note, Panel, ReadyOn, Tick, inputLook, useAction } from "../../ui";
 import { useManage } from "./Manage";
 
-const EMPTY: ProductDetails = { kind: "product", name: "", unit: "", price: 0, lasts_days: null, available: true };
+const EMPTY: ProductDetails = { kind: "product", name: "", unit: "", price: 0, lasts_days: null, available: true, ready_on: null };
 
 export default function Products() {
   const { t } = useTranslation();
@@ -39,6 +39,8 @@ export default function Products() {
               <p className="text-sm text-soft">
                 {money(p.price)} <bdi>{p.unit}</bdi> {!p.available && <>· {t("products.hidden")}</>}
               </p>
+              <ReadyOn date={p.ready_on} />
+              {p.reserved > 0 && <p className="text-sm font-semibold">{t("products.reserved", { n: p.reserved })}</p>}
             </div>
             <button type="button" onClick={() => setEditing(p.id)} aria-label={t("products.edit", { name: p.name })} className="grid size-12 place-items-center text-clay">
               <Pencil className="size-5" />
@@ -76,8 +78,8 @@ function ProductForm({ product, onClose }: { product?: Product; onClose: () => v
     run(async () => {
       // Read the photo first: a file that is not a picture must not leave half a product behind.
       const jpeg = photo && (await toSmallJpeg(photo));
-      const { kind, name, unit, available } = d;
-      const body = { kind, name, unit, available, price: Math.round(aed! * 100), lasts_days: kind === "product" ? days : null };
+      const { kind, name, unit, available, ready_on } = d;
+      const body = { kind, name, unit, available, ready_on, price: Math.round(aed! * 100), lasts_days: kind === "product" ? days : null };
       let id = product?.id;
       if (id) await api.updateProduct(token, id, body);
       else id = (await api.addProduct(token, body)).id;
@@ -119,6 +121,9 @@ function ProductForm({ product, onClose }: { product?: Product; onClose: () => v
             <input className={inputLook} inputMode="numeric" dir="ltr" value={lasts} onChange={(e) => setLasts(e.target.value)} />
           </Field>
         )}
+        <Field label={t("products.ready")} hint={t("products.ready_hint")} optional>
+          <input type="date" className={inputLook} value={d.ready_on ?? ""} onChange={(e) => setD({ ...d, ready_on: e.target.value || null })} />
+        </Field>
         <Field label={t("products.photo")} optional>
           <input type="file" accept="image/*" className={inputLook} onChange={(e) => setPhoto(e.target.files?.[0] ?? null)} />
         </Field>

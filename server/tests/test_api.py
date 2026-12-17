@@ -75,7 +75,8 @@ def test_stall_to_repeat_order(api, monkeypatch):
     assert data["results"]["repeat_orders"] == 0, "counts only after the producer confirms"
     api.patch(f"{mine}/orders/{r.json()['id']}", json={"status": "confirmed"})
     assert api.get(mine).json()["results"] == {
-        "scans": 1, "link_visits": 0, "customers": 1, "repeat_orders": 1, "repeat_income": 24000, "after_message": 1}
+        "scans": 1, "link_visits": 0, "customers": 1, "repeat_orders": 1, "repeat_income": 24000, "after_message": 1,
+        "answers": 0, "would_order_again": 0}
 
 
 def test_same_day_order_is_not_a_repeat(api):
@@ -101,6 +102,95 @@ def test_waiting_order_stops_the_reminder(api, monkeypatch):
     set_day(monkeypatch, 40)
     api.post(card + "/orders", json={"items": [{"product_id": other, "qty": 1}]})
     assert api.get(mine).json()["customers"][0]["running_out"] is None
+
+
+def test_feedback_after_delivery(api):
+    mine, shop, pid = open_shop(api)
+    card = join(api, shop)
+    order = api.post(card + "/orders", json={"items": [{"product_id": pid, "qty": 1}]}).json()["id"]
+    address, answer = f"{card}/orders/{order}/feedback", {"again": True, "comment": "Call me, Sara"}
+    assert api.put(address, json=answer).status_code == 409
+    api.patch(f"{mine}/orders/{order}", json={"status": "done"})
+    assert api.put(address, json=answer).status_code == 204
+    data = api.get(mine).json()
+    assert (data["results"]["answers"], data["results"]["would_order_again"]) == (1, 1)
+    assert data["feedback"][0]["name"] == "Sara" and data["feedback"][0]["comment"] == "Call me, Sara"
+    team = api.get("/api/team/shops", headers=TEAM).json()[0]["feedback"]
+    assert team == [{"again": True, "comment": "Call me, Sara"}]
+    other = join(api, shop, phone="0502222222")
+    assert api.put(f"{other}/orders/{order}/feedback", json=answer).status_code == 404
+    api.delete(card)
+    data = api.get(mine).json()
+    assert data["results"]["answers"] == 1 and "Sara" not in str(data["feedback"])
+
+
+def test_reserve_the_next_harvest(api, monkeypatch):
+    mine, shop, pid = open_shop(api)
+    harvest = {"name": "Honey", "price": 12000, "lasts_days": 30, "ready_on": "2027-01-10"}
+    api.put(f"{mine}/products/{pid}", json=harvest)
+    assert api.post(shop + "/customers", json=PERSON | {"items": [{"product_id": pid, "qty": 1}]}).status_code == 422
+    card = join(api, shop)
+    wish = {"items": [{"product_id": pid, "qty": 3}]}
+    assert api.post(card + "/orders", json=wish | {"wanted_on": "2027-01-09"}).status_code == 422
+    order = api.post(card + "/orders", json=wish | {"wanted_on": "2027-01-10"}).json()["id"]
+    assert api.get(mine).json()["products"][0]["reserved"] == 3
+    api.patch(f"{mine}/orders/{order}", json={"status": "done"})
+    assert api.get(mine).json()["products"][0]["reserved"] == 0
+    set_day(monkeypatch, 24)  # harvest day: 10 January
+    assert api.get(shop).json()["products"][0]["ready_on"] is None
+    set_day(monkeypatch, 53)
+    assert api.get(mine).json()["customers"][0]["running_out"] is None, "counts from the harvest, not the order"
+    set_day(monkeypatch, 54)
+    assert api.get(mine).json()["customers"][0]["running_out"] == "Honey"
+
+
+def new_event(api, **changes):
+    """Two-day event. Returns (public address, organiser address)."""
+    body = {"name": "Liwa Festival", "town": "liwa", "starts_on": "2026-12-17", "ends_on": "2026-12-18"} | changes
+    token = api.post("/api/team/events", json=body, headers=TEAM).json()["token"]
+    return "/api/events/" + api.get(f"/api/organise/{token}").json()["slug"], f"/api/organise/{token}"
+
+
+def test_festival_from_scan_to_repeat_order(api, monkeypatch):
+    mine, shop, pid = open_shop(api)
+    event, organiser = new_event(api)
+    slug = event.split("/")[-1]
+    before = join(api, shop, phone="0503333333")
+    assert api.put(f"{mine}/events/{slug}").status_code == 204
+    assert api.put(f"{mine}/events/{slug}").status_code == 204, "joining twice is harmless"
+    assert api.get(event).json()["shops"] == [], "shown only after our team lists the shop"
+    sid = api.get("/api/team/shops", headers=TEAM).json()[0]["id"]
+    api.patch(f"/api/team/shops/{sid}", json={"status": "listed"}, headers=TEAM)
+    assert len(api.get(event).json()["shops"]) == 1
+    api.post(event + "/visits")
+    card = join(api, shop, pid)
+    set_day(monkeypatch, 5)
+    for c in (card, before):
+        order = api.post(c + "/orders", json={"items": [{"product_id": pid, "qty": 1}]}).json()["id"]
+        api.patch(f"{mine}/orders/{order}", json={"status": "done"})
+    page = api.get(organiser)
+    assert page.json()["results"] == {"scans": 1, "customers": 1, "repeat_orders": 1, "repeat_income": 12000,
+                                      "after_message": 0, "answers": 0, "would_order_again": 0}
+    assert "Sara" not in page.text and "447700900123" not in page.text
+    assert api.get("/api/events").json() == [], "over"
+    assert api.put(f"{mine}/events/{slug}").status_code == 409
+    assert api.delete(f"/api/team/events/{slug}", headers=TEAM).status_code == 204
+    assert len(api.get(mine).json()["customers"]) == 2
+
+
+def test_event_access(api):
+    mine, _, _ = open_shop(api)
+    event, organiser = new_event(api)
+    slug = event.split("/")[-1]
+    assert organiser.split("/")[-1] not in api.get(event).text + api.get("/api/events").text + api.get(mine).text
+    body = {"name": "x", "town": "liwa", "starts_on": "2026-12-18", "ends_on": "2026-12-17"}
+    assert api.post("/api/team/events", json=body, headers=TEAM).status_code == 422
+    assert api.post("/api/team/events", json=body).status_code == 401
+    assert api.put(f"/api/manage/demo/events/{slug}").status_code == 403
+    api.put(f"{mine}/events/{slug}")
+    assert api.delete(f"{mine}/events/{slug}").status_code == 204
+    assert api.delete(mine).status_code == 204
+    assert "Liwa Festival" in api.get("/e/" + slug).text
 
 
 # ---- Input checks ----

@@ -47,6 +47,14 @@ export async function toSmallJpeg(file: File): Promise<Blob> {
 const load = <T>(key: string, empty: T): T => JSON.parse(localStorage.getItem(key) ?? "null") ?? empty;
 const save = (key: string, value: unknown) => localStorage.setItem(key, JSON.stringify(value));
 
+/** Count one visit per page and browser session. */
+export function countVisit(page: string, send: () => Promise<unknown>) {
+  const key = `visited:${page}`;
+  if (sessionStorage.getItem(key)) return;
+  sessionStorage.setItem(key, "1");
+  send().catch(() => sessionStorage.removeItem(key));
+}
+
 /** Private links opened on this phone, so people can find them again. */
 export interface Links {
   shop?: string;
@@ -58,6 +66,9 @@ export const setLinks = (change: (links: Links) => void) => {
   change(links);
   save("links", links);
 };
+
+export const forgetCard = (token: string) =>
+  setLinks((l) => (l.cards = Object.fromEntries(Object.entries(l.cards).filter(([, c]) => c.token !== token))));
 
 /** What the "add customer" form needs when there is no signal. Holds no customer data. */
 export interface OfflineShop {

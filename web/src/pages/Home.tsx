@@ -1,8 +1,9 @@
-import { IdCard, MapPin, Store } from "lucide-react";
+import { IdCard, Store, Tent } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import { TOWNS, api, photoUrl } from "../api";
+import ShopList from "../ShopList";
+import { TOWNS, api } from "../api";
 import { myLinks } from "../lib";
 import { Button, LoadState, Note, look, useLoad } from "../ui";
 
@@ -10,6 +11,7 @@ import { Button, LoadState, Note, look, useLoad } from "../ui";
 export default function Home({ notFound = false }) {
   const { t } = useTranslation();
   const { data, error, reload } = useLoad(api.shops, "shops");
+  const { data: events } = useLoad(api.events, "events");
   const [town, setTown] = useState("");
   const mine = myLinks();
   const towns = TOWNS.filter((x) => data?.some((s) => s.town === x));
@@ -32,6 +34,13 @@ export default function Home({ notFound = false }) {
         {t(mine.shop ? "home.my_shop" : "home.open")}
       </Link>
 
+      {events?.map((e) => (
+        <Link key={e.slug} to={`/e/${e.slug}`} className={look("secondary")}>
+          <Tent aria-hidden className="size-5" />
+          {e.name}
+        </Link>
+      ))}
+
       <h2 className="pt-2 text-xl font-bold">{t("home.producers")}</h2>
       {towns.length > 1 && (
         <div className="flex flex-wrap gap-2">
@@ -49,20 +58,7 @@ export default function Home({ notFound = false }) {
         </div>
       )}
       {!shown && <LoadState error={error} reload={reload} />}
-      <div className="grid gap-3 sm:grid-cols-2">
-        {shown?.map((s) => (
-          <Link key={s.slug} to={`/s/${s.slug}`} className="overflow-hidden rounded-xl border border-line bg-white">
-            {s.photo && <img src={photoUrl(s.photo)} alt="" className="h-36 w-full object-cover" />}
-            <div className="p-4">
-              <p className="text-lg font-bold break-words">{s.name}</p>
-              <p className="flex items-center gap-1 text-soft">
-                <MapPin aria-hidden className="size-4" />
-                {t(`towns.${s.town}`)} · {t(`categories.${s.category}`)}
-              </p>
-            </div>
-          </Link>
-        ))}
-      </div>
+      {shown && <ShopList shops={shown} />}
       {error !== null && data && <Button kind="secondary" onClick={reload}>{t("ui.retry")}</Button>}
     </>
   );

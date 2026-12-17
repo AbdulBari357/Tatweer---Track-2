@@ -9,6 +9,7 @@ import { BasketPicker, Button, Field, Note, Tick, inputLook, showFirstError, toI
 /** Visitor details and consent. Filled in by the visitor, or by the producer for them. */
 export default function JoinForm({ shopName, products, onJoin }: { shopName: string; products: Product[]; onJoin: (c: NewCustomer) => Promise<unknown> }) {
   const { t } = useTranslation();
+  const inHand = products.filter((p) => !p.ready_on); // nobody bought the next harvest today
   const { busy, error, setError, run } = useAction();
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -40,10 +41,10 @@ export default function JoinForm({ shopName, products, onJoin }: { shopName: str
       <Field label={t("join.phone")} hint={t("join.phone_hint")} error={tried && !phoneOk(phone) && "errors.phone"}>
         <input className={inputLook} type="tel" dir="ltr" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={30} autoComplete="tel" />
       </Field>
-      {products.length > 0 && (
+      {inHand.length > 0 && (
         <div>
           <p className="font-semibold">{t("join.bought")} <span className="font-normal text-soft">({t("ui.optional")})</span></p>
-          <BasketPicker products={products} value={basket} onChange={setBasket} />
+          <BasketPicker products={inHand} value={basket} onChange={setBasket} />
         </div>
       )}
       <Tick checked={consent} onChange={setConsent} error={tried && !consent}>{t("join.consent", { shop: shopName })}</Tick>

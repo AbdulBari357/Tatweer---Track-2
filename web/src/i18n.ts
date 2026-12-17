@@ -36,7 +36,7 @@ export const money = (fils: number, lang = currentLang()) =>
     minimumFractionDigits: fils % 100 ? 2 : 0,
   }).format(fils / 100);
 
-export const day = (iso: string) =>
-  new Intl.DateTimeFormat(locale(currentLang()), { day: "numeric", month: "short", year: "numeric" }).format(new Date(iso + "T12:00"));
+export const day = (iso: string, lang = currentLang()) =>
+  new Intl.DateTimeFormat(locale(lang), { day: "numeric", month: "short", year: "numeric" }).format(new Date(iso + "T12:00"));
 
 export default i18n;

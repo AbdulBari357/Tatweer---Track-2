@@ -1,16 +1,15 @@
 import { MessageCircle } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { api, type MyShop, type Order } from "../../api";
-import i18n, { day, money, number } from "../../i18n";
+import i18n, { day, money } from "../../i18n";
 import { whatsapp } from "../../lib";
-import { Button, Note, Panel, look, useAction } from "../../ui";
+import { Button, Figures, Note, Panel, ReadyOn, look, useAction } from "../../ui";
 import { useManage } from "./Manage";
 
 export default function Orders() {
   const { t } = useTranslation();
   const { token, data, reload } = useManage();
   const { busy, error, run } = useAction();
-  const { results: r } = data;
   const set = (o: Order, status: Order["status"]) =>
     run(async () => {
       await api.setOrder(token, o.id, status);
@@ -19,19 +18,7 @@ export default function Orders() {
 
   return (
     <>
-      <div className="grid grid-cols-2 gap-3">
-        {[
-          ["scans", number(r.scans)],
-          ["customers", number(r.customers)],
-          ["repeat_orders", number(r.repeat_orders)],
-          ["repeat_income", money(r.repeat_income)],
-        ].map(([key, value]) => (
-          <div key={key} className="rounded-xl border border-line bg-white p-3">
-            <p className="text-2xl font-bold text-clay">{value}</p>
-            <p className="text-sm">{t(`orders.${key}`)}</p>
-          </div>
-        ))}
-      </div>
+      <Figures of={data.results} show={["scans", "customers", "repeat_orders", "repeat_income", "would_order_again"]} />
       <p className="text-sm text-soft">{t("orders.counting")}</p>
       {error && <Note warn>{error}</Note>}
       {data.orders.length === 0 && <Panel><p>{t("orders.none")}</p></Panel>}
@@ -46,7 +33,12 @@ export default function Orders() {
               {t(`status.${o.status}`)}
             </span>
           </div>
-          {o.items.map((i) => <p key={i.product_id} className="break-words">{i.qty} × {i.name}</p>)}
+          {o.items.map((i) => (
+            <div key={i.product_id}>
+              <p className="break-words">{i.qty} × {i.name}</p>
+              <ReadyOn date={i.ready_on} />
+            </div>
+          ))}
           {o.wanted_on && <p>{t("card.message_date", { date: day(o.wanted_on) })}</p>}
           {o.note && <p className="break-words whitespace-pre-line">{o.note}</p>}
           <p className="font-bold">{money(o.total)}</p>
@@ -64,6 +56,16 @@ export default function Orders() {
           )}
         </Panel>
       ))}
+      {data.feedback.length > 0 && (
+        <Panel title={t("feedback.title")}>
+          {data.feedback.map((f) => (
+            <div key={f.id} className="border-t border-line pt-3">
+              <p><span className="font-semibold">{f.name ?? t("orders.deleted")}</span> · {t(f.again ? "feedback.would" : "feedback.would_not")}</p>
+              {f.comment && <p dir="auto" className="break-words whitespace-pre-line">{f.comment}</p>}
+            </div>
+          ))}
+        </Panel>
+      )}
     </>
   );
 }

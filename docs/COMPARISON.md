@@ -13,6 +13,8 @@
 - It starts at the stall, at the moment the visitor already likes the product.
 - The producer owns the customer list and can take it away at any time.
 - It tells the producer when a customer is probably running out.
+- Past customers can reserve from the next harvest, so the producer knows the demand early.
+- A festival organiser can see whether the event led to later orders, not only how many people came.
 - It works on WhatsApp, which producers already use, and with no signal at the stall.
 - It measures one thing: how many stall visitors order again.
 

@@ -7,12 +7,13 @@ from contextlib import asynccontextmanager
 from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response
 from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
+from sqlalchemy import update
 from sqlmodel import Session, SQLModel, col, select
 
 from . import demo, services, settings
-from .models import Customer, Order, Product, Shop, engine
+from .models import Customer, Event, Order, Product, Shop, Stall, engine
 from .schemas import (
-    CardIn, CustomerIn, OrderIn, OrderStatus, ProductIn, ShopCreate, ShopIn, ShopStatus, VisitIn,
+    CardIn, CustomerIn, EventIn, FeedbackIn, OrderIn, OrderStatus, ProductIn, ShopCreate, ShopIn, ShopStatus, VisitIn,
 )
 from .security import ProtectionMiddleware, limit, log
 
@@ -67,6 +68,10 @@ def my_card(token: str, s: Session = Depends(db)) -> Customer:
     return find(s, Customer, token=token)
 
 
+def my_event(token: str, s: Session = Depends(db)) -> Event:
+    return find(s, Event, token=token)
+
+
 def team(request: Request, x_team_password: str = Header(default="")) -> None:
     if not settings.TEAM_PASSWORD:
         raise HTTPException(503, "team page is off")
@@ -78,7 +83,8 @@ def team(request: Request, x_team_password: str = Header(default="")) -> None:
 
 
 def product_out(p: Product) -> dict:
-    return p.model_dump(exclude={"shop_id", "photo"}) | {"has_photo": p.photo is not None}
+    return p.model_dump(exclude={"shop_id", "photo"}) | {
+        "has_photo": p.photo is not None, "ready_on": services.ready_later(p, settings.today())}
 
 
 def products_of(s: Session, shop: Shop) -> list[dict]:
@@ -92,6 +98,28 @@ def public(shop: Shop) -> dict:
     return out | {"phone": "" if shop.demo else shop.phone}
 
 
+def public_event(event: Event) -> dict:
+    return event.model_dump(include={"slug", "name", "town", "starts_on", "ends_on"})
+
+
+def with_photos(s: Session, shops: list[Shop]) -> list[dict]:
+    """Shops as shown in a list, each with one product photo."""
+    photos = {}
+    for pid, shop_id in s.exec(select(Product.id, Product.shop_id).where(col(Product.photo).is_not(None))):
+        photos.setdefault(shop_id, pid)
+    return [public(shop) | {"photo": photos.get(shop.id)} for shop in shops]
+
+
+def stalls_of(s: Session, event: Event) -> list[Shop]:
+    """Only shops our team checked are shown."""
+    return s.exec(select(Shop).join(Stall).where(Stall.event_id == event.id, Shop.status == "listed")
+                  .order_by(Shop.name)).all()
+
+
+def open_events(s: Session) -> list[Event]:
+    return s.exec(select(Event).where(Event.ends_on >= settings.today()).order_by(Event.starts_on)).all()
+
+
 # ---- Visitors ----
 
 @app.get("/api/health")
@@ -102,10 +130,7 @@ def health():
 @app.get("/api/shops")
 def list_shops(s: Session = Depends(db)):
     shops = s.exec(select(Shop).where(Shop.status == "listed").order_by(col(Shop.demo), col(Shop.id).desc())).all()
-    with_photo = {}
-    for pid, shop_id in s.exec(select(Product.id, Product.shop_id).where(col(Product.photo).is_not(None))):
-        with_photo.setdefault(shop_id, pid)
-    return [public(shop) | {"photo": with_photo.get(shop.id)} for shop in shops]
+    return with_photos(s, shops)
 
 
 @app.post("/api/shops", status_code=201)
@@ -138,6 +163,24 @@ def photo(product_id: int, s: Session = Depends(db)):
     return Response(data, media_type="image/jpeg", headers={"cache-control": "public, max-age=300"})
 
 
+@app.get("/api/events")
+def list_events(s: Session = Depends(db)):
+    return [public_event(e) for e in open_events(s)]
+
+
+@app.get("/api/events/{slug}")
+def read_event(slug: str, s: Session = Depends(db)):
+    event = find(s, Event, slug=slug)
+    return public_event(event) | {"shops": with_photos(s, stalls_of(s, event))}
+
+
+@app.post("/api/events/{slug}/visits", status_code=204)
+def visit_event(slug: str, s: Session = Depends(db)):
+    event = find(s, Event, slug=slug)
+    s.exec(update(Event).where(Event.id == event.id).values(scans=Event.scans + 1))
+    s.commit()
+
+
 # ---- Visitor card: reorder, stop messages, delete ----
 
 @app.get("/api/cards/{token}")
@@ -147,7 +190,7 @@ def read_card(card: Customer = Depends(my_card), s: Session = Depends(db)):
     return {
         "name": card.name, "phone": card.phone, "messages_ok": card.messages_ok, "joined_on": card.joined_on,
         "shop": public(shop) | {"products": [p for p in products_of(s, shop) if p["available"]]},
-        "orders": [o.model_dump(exclude={"shop_id", "customer_id", "repeat", "after_message"}) for o in orders],
+        "orders": [o.model_dump(exclude={"shop_id", "customer_id", "event_id", "repeat", "after_message"}) for o in orders],
     }
 
 
@@ -158,6 +201,17 @@ def order(request: Request, body: OrderIn, card: Customer = Depends(my_card), s:
     if shop.status == "blocked":
         raise HTTPException(404, "not found")
     return {"id": services.add_order(s, shop, card, body, settings.today()).id}
+
+
+@app.put("/api/cards/{token}/orders/{order_id}/feedback", status_code=204)
+def give_feedback(order_id: int, body: FeedbackIn, card: Customer = Depends(my_card), s: Session = Depends(db)):
+    order = find(s, Order, id=order_id, customer_id=card.id)
+    if order.status != "done":
+        raise HTTPException(409, "the order is not delivered yet")
+    order.again = body.again
+    order.comment = "" if s.get(Shop, card.shop_id).demo else body.comment
+    s.add(order)
+    s.commit()
 
 
 @app.patch("/api/cards/{token}", status_code=204)
@@ -178,12 +232,17 @@ def delete_card(card: Customer = Depends(my_card), s: Session = Depends(db)):
 def read_mine(shop: Shop = Depends(my_shop), s: Session = Depends(db)):
     orders = s.exec(select(Order, Customer).join(Customer, isouter=True)
                     .where(Order.shop_id == shop.id, Order.source == "card").order_by(col(Order.id).desc()))
+    reserved = services.reserved(s, shop)
+    joined = set(s.exec(select(Stall.event_id).where(Stall.shop_id == shop.id)))
     return {
         "shop": shop.model_dump(exclude={"id", "token", "consent_version"}),
         "results": services.results(s, shop),
-        "products": products_of(s, shop),
+        "products": [p | {"reserved": reserved.get(p["id"], 0)} for p in products_of(s, shop)],
+        "events": [public_event(e) | {"joined": e.id in joined} for e in open_events(s)],
+        "feedback": [{"id": o.id, "again": o.again, "comment": o.comment, "name": c.name if c else None}
+                     for o, c in services.feedback(s, shop)],
         "customers": services.customer_list(s, shop, settings.today()),
-        "orders": [o.model_dump(exclude={"shop_id", "customer_id"}) | {
+        "orders": [o.model_dump(exclude={"shop_id", "customer_id", "event_id"}) | {
             "name": c.name if c else None, "phone": c.phone if c else None, "lang": c.lang if c else None,
         } for o, c in orders],
     }
@@ -207,6 +266,21 @@ def new_link(shop: Shop = Depends(my_real_shop), s: Session = Depends(db)):
     s.add(shop)
     s.commit()
     return {"token": shop.token}
+
+
+@app.put("/api/manage/{token}/events/{slug}", status_code=204)
+def join_event(slug: str, shop: Shop = Depends(my_real_shop), s: Session = Depends(db)):
+    event = find(s, Event, slug=slug)
+    if event.ends_on < settings.today():
+        raise HTTPException(409, "the event is over")
+    s.merge(Stall(event_id=event.id, shop_id=shop.id))
+    s.commit()
+
+
+@app.delete("/api/manage/{token}/events/{slug}", status_code=204)
+def leave_event(slug: str, shop: Shop = Depends(my_real_shop), s: Session = Depends(db)):
+    s.delete(find(s, Stall, event_id=find(s, Event, slug=slug).id, shop_id=shop.id))
+    s.commit()
 
 
 @app.post("/api/manage/{token}/products", status_code=201)
@@ -271,6 +345,16 @@ def set_order_status(order_id: int, body: OrderStatus, shop: Shop = Depends(my_s
     s.commit()
 
 
+# ---- Event organiser: totals only, never a customer or one shop's sales ----
+
+@app.get("/api/organise/{token}")
+def read_my_event(event: Event = Depends(my_event), s: Session = Depends(db)):
+    return public_event(event) | {
+        "shops": with_photos(s, stalls_of(s, event)),
+        "results": {"scans": event.scans} | services.figures(s, event_id=event.id),
+    }
+
+
 # ---- Team ----
 
 @app.get("/api/team/shops", dependencies=[Depends(team)])
@@ -278,7 +362,9 @@ def team_shops(s: Session = Depends(db)):
     """Real shops only: the demo shop's made-up numbers must not count as results."""
     shops = s.exec(select(Shop).where(Shop.demo == False).order_by(Shop.id)).all()  # noqa: E712
     return [shop.model_dump(include={"id", "slug", "name", "town", "category", "licence", "status", "joined_on"})
-            | services.results(s, shop) for shop in shops]
+            | services.results(s, shop)
+            | {"feedback": [{"again": o.again, "comment": o.comment} for o, _ in services.feedback(s, shop)]}
+            for shop in shops]
 
 
 @app.patch("/api/team/shops/{shop_id}", dependencies=[Depends(team)], status_code=204)
@@ -289,6 +375,22 @@ def set_shop_status(shop_id: int, body: ShopStatus, s: Session = Depends(db)):
     shop.status = body.status
     s.add(shop)
     s.commit()
+
+
+@app.get("/api/team/events", dependencies=[Depends(team)])
+def team_events(s: Session = Depends(db)):
+    events = s.exec(select(Event).where(Event.slug != demo.SLUG).order_by(col(Event.starts_on).desc()))
+    return [public_event(e) | {"token": e.token} for e in events]
+
+
+@app.post("/api/team/events", dependencies=[Depends(team)], status_code=201)
+def create_event(body: EventIn, s: Session = Depends(db)):
+    return {"token": services.create_event(s, body).token}
+
+
+@app.delete("/api/team/events/{slug}", dependencies=[Depends(team)], status_code=204)
+def delete_event(slug: str, s: Session = Depends(db)):
+    services.delete_event(s, find(s, Event, slug=slug))
 
 
 # ---- Web app ----
@@ -304,18 +406,26 @@ def web(path: str, s: Session = Depends(db)):
     if path and file.is_relative_to(settings.WEB_DIR) and file.is_file():
         return FileResponse(file, headers={"cache-control": "no-cache"})
     page = (settings.WEB_DIR / "index.html").read_text(encoding="utf-8")
-    if path.startswith("s/"):
-        page = with_preview(page, path[2:], s)
+    if path.startswith(("s/", "e/")):
+        page = with_preview(page, path, s)
     return HTMLResponse(page, headers={"cache-control": "no-cache"})
 
 
-def with_preview(page: str, slug: str, s: Session) -> str:
-    """Add the shop's name and photo, so the link looks right when shared on WhatsApp."""
+def with_preview(page: str, path: str, s: Session) -> str:
+    """Add the shop's or event's name and photo, so the link looks right when shared on WhatsApp."""
+    kind, slug = path.split("/", 1)
+    if kind == "e":
+        event = s.exec(select(Event).where(Event.slug == slug)).first()
+        return add_tags(page, event.name, "", "/icon-512.png") if event else page
     shop = s.exec(select(Shop).where(Shop.slug == slug, Shop.status != "blocked")).first()
     if shop is None:
         return page
     photo_id = s.exec(select(Product.id).where(Product.shop_id == shop.id, col(Product.photo).is_not(None))).first()
     image = f"/api/photos/{photo_id}" if photo_id else "/icon-512.png"
-    tags = {"og:title": shop.name, "og:description": shop.story[:150], "og:image": settings.SITE_URL + image}
+    return add_tags(page, shop.name, shop.story[:150], image)
+
+
+def add_tags(page: str, title: str, description: str, image: str) -> str:
+    tags = {"og:title": title, "og:description": description, "og:image": settings.SITE_URL + image}
     meta = "".join(f'<meta property="{k}" content="{html.escape(v)}">' for k, v in tags.items())
     return page.replace("</head>", meta + "</head>")

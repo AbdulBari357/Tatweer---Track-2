@@ -1,4 +1,5 @@
 User-agent: *
 Disallow: /m/
 Disallow: /c/
+Disallow: /o/
 Disallow: /team

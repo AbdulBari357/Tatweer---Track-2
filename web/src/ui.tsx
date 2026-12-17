@@ -2,8 +2,8 @@ import type { TFunction } from "i18next";
 import { Info, Loader2, Minus, Plus, TriangleAlert } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ApiError, photoUrl, type Item, type Product } from "./api";
-import { money } from "./i18n";
+import { ApiError, photoUrl, type Item, type Product, type Results } from "./api";
+import { day, money, number } from "./i18n";
 
 const LOOKS = {
   primary: "bg-clay text-white hover:bg-clay-dark",
@@ -66,6 +66,32 @@ export function Tick({ checked, onChange, error, children }: { checked: boolean;
   );
 }
 
+/** Harvest date of something that can only be reserved for now. */
+export function ReadyOn({ date }: { date: string | null }) {
+  const { t } = useTranslation();
+  return date && <p className="text-sm font-semibold text-palm">{t("card.ready", { date: day(date) })}</p>;
+}
+
+/** Number tiles. */
+export function Figures({ of, show }: { of: Results; show: (keyof Results)[] }) {
+  const { t } = useTranslation();
+  const text = (k: keyof Results) => {
+    if (k === "repeat_income") return money(of[k]);
+    if (k === "would_order_again") return t("orders.x_of_y", { x: number(of[k]), y: number(of.answers) });
+    return number(of[k]);
+  };
+  return (
+    <div className="grid grid-cols-2 gap-3">
+      {show.map((k) => (
+        <div key={k} className="rounded-xl border border-line bg-white p-3">
+          <p className="text-2xl font-bold text-clay">{text(k)}</p>
+          <p className="text-sm">{t(`orders.${k}`)}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 /** Choose products and quantities. */
 export type Basket = Record<number, number>;
 export const toItems = (b: Basket): Item[] =>
@@ -85,6 +111,7 @@ export function BasketPicker({ products, value, onChange }: { products: Product[
             <div className="min-w-0 flex-1">
               <p className="font-semibold break-words">{p.name}</p>
               <p className="text-sm text-soft">{money(p.price)} <bdi>{p.unit}</bdi></p>
+              <ReadyOn date={p.ready_on} />
             </div>
             <button type="button" className={step} onClick={() => set(qty - 1)} disabled={!qty} aria-label={t("ui.less", { name: p.name })}>
               <Minus className="size-5" />

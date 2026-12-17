@@ -4,18 +4,9 @@ import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { api, photoUrl, type PublicShop } from "../api";
 import { money } from "../i18n";
-import { myLinks, saveFile, setLinks, whatsapp } from "../lib";
-import { LoadState, Note, Panel, look, useLoad } from "../ui";
+import { countVisit, myLinks, saveFile, setLinks, whatsapp } from "../lib";
+import { LoadState, Note, Panel, ReadyOn, look, useLoad } from "../ui";
 import JoinForm from "./JoinForm";
-
-/** Count one visit per browser session, and tell a stall QR scan from a shared link. */
-function countVisit(slug: string) {
-  const key = `visited:${slug}`;
-  if (sessionStorage.getItem(key)) return;
-  sessionStorage.setItem(key, "1");
-  const fromQr = new URLSearchParams(location.search).get("from") === "qr";
-  api.visit(slug, fromQr ? "qr" : "link").catch(() => sessionStorage.removeItem(key));
-}
 
 function saveContact(shop: PublicShop) {
   const clean = (s: string) => s.replace(/[\\;,]/g, "\\$&");
@@ -31,7 +22,8 @@ export default function Shop() {
   const { data: shop, error, reload } = useLoad(() => api.shop(slug), slug);
   const found = shop !== null;
   useEffect(() => {
-    if (found) countVisit(slug);
+    const source = new URLSearchParams(location.search).get("from") === "qr" ? "qr" : "link";
+    if (found) countVisit(slug, () => api.visit(slug, source));
   }, [found, slug]);
   if (!shop) return <LoadState error={error} reload={reload} />;
 
@@ -91,6 +83,7 @@ export default function Shop() {
               <p className="font-semibold break-words">{p.name}</p>
               {p.unit && <p dir="auto" className="text-sm text-soft">{p.unit}</p>}
               <p className="font-bold text-clay">{money(p.price)}</p>
+              <ReadyOn date={p.ready_on} />
             </div>
           </div>
         ))}

@@ -13,12 +13,16 @@ Built by team CODEV - Alpha for the Tatweer Hackathon, Track 2.
 
 The producer owns the customer list and can download it. There is no commission, and payment stays between buyer and seller.
 
+At a festival, one code at the entrance opens every stall taking part, and the organiser sees how many visitors ordered again later.
+
 ## Features
 
 | Visitor | Producer | Team |
 | --- | --- | --- |
 | Shop page with story, prices, licence and return policy | Orders: confirm, deliver, cancel | Approve or close shops |
 | Reorder card, "same as last time", delivery date | Run-out reminders and offers on WhatsApp | Results per shop, without names |
+| Reserve from the next harvest | Announces a harvest and sees how much is reserved | Open a festival and give the organiser a private results page |
+| "Would you order again?" after delivery | Reads the answers | Download the answers without names |
 | Order history | Adds customers with no signal, sent later | |
 | Stop messages or delete all data in one tap | Products and visits with photos, printable QR poster | |
 
@@ -38,7 +42,7 @@ pip install -r requirements.txt
 uvicorn app.main:app
 ```
 
-Open http://localhost:8000. A demo shop with made-up data is ready: visitor page `/s/demo`, card `/c/demo-0`, producer page `/m/demo`.
+Open http://localhost:8000. A demo shop with made-up data is ready: visitor page `/s/demo`, card `/c/demo-0`, producer page `/m/demo`, festival `/e/demo`, organiser page `/o/demo`.
 
 Settings are listed in `server/.env.example`. API reference: `/api/docs`. To run the tests: `pip install -r requirements-dev.txt`, then `python -m pytest`.
 

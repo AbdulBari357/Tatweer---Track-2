@@ -1,4 +1,4 @@
-import { BellRing, Download, MessageCircle, UserPlus } from "lucide-react";
+import { BellRing, Download, Megaphone, MessageCircle, UserPlus } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api, type Customer } from "../../api";
@@ -14,18 +14,24 @@ export default function Customers() {
   const { busy, error, run } = useAction();
   const [adding, setAdding] = useState(false);
   const [news, setNews] = useState("");
+  const [harvestId, setHarvestId] = useState<number | null>(null);
   const { shop, customers } = data;
+
+  const harvests = data.products.filter((p) => p.ready_on && p.available);
+  const harvest = harvests.find((p) => p.id === harvestId);
 
   /** Names the sender and how to stop, in the customer's language. */
   function message(c: Customer) {
     const say = i18n.getFixedT(c.lang);
-    const text = news.trim() || (c.running_out ? say("customers.reminder", { product: c.running_out }) : say("customers.hello_again"));
+    const text = harvest
+      ? say("customers.harvest_message", { product: harvest.name, date: day(harvest.ready_on!, c.lang) })
+      : news.trim() || say("customers.reminder", { product: c.running_out });
     const link = `${location.origin}/c/${c.token}`;
     return [say("customers.from", { name: c.name, shop: shop.name }), text, say("customers.order_here", { link }), say("customers.stop")].join("\n\n");
   }
 
   const due = customers.filter((c) => c.running_out);
-  const list = news.trim() ? customers.filter((c) => c.can_message) : due;
+  const list = harvest || news.trim() ? customers.filter((c) => c.can_message) : due;
 
   return (
     <>
@@ -54,9 +60,18 @@ export default function Customers() {
         ) : (
           <>
             <p className="flex gap-2"><BellRing aria-hidden className="mt-0.5 size-5 shrink-0" />{t("customers.due", { n: due.length })}</p>
-            <Field label={t("customers.news")} hint={t("customers.news_hint")} optional>
-              <textarea className={inputLook} rows={2} maxLength={300} value={news} onChange={(e) => setNews(e.target.value)} />
-            </Field>
+            {harvests.map((p) => (
+              <Button key={p.id} kind={p === harvest ? "primary" : "secondary"} aria-pressed={p === harvest} onClick={() => setHarvestId(p === harvest ? null : p.id)}>
+                <Megaphone aria-hidden className="size-5" />
+                {t("customers.harvest", { product: p.name })}
+              </Button>
+            ))}
+            {!harvest && (
+              <Field label={t("customers.news")} hint={t("customers.news_hint")} optional>
+                <textarea className={inputLook} rows={2} maxLength={300} value={news} onChange={(e) => setNews(e.target.value)} />
+              </Field>
+            )}
+            {(harvest || news.trim()) && list.length === 0 && <p>{t("customers.nobody")}</p>}
             {list.map((c) => (
               <div key={c.id} className="flex items-center justify-between gap-3 border-t border-line pt-3">
                 <div className="min-w-0">

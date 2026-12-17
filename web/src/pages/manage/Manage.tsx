@@ -2,7 +2,7 @@ import { Package, QrCode, ShoppingBag, Store, Users } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { NavLink, Outlet, useOutletContext, useParams } from "react-router-dom";
-import { ApiError, api, type MyShop } from "../../api";
+import { ApiError, api, type MyShop, type Product } from "../../api";
 import { addCustomer, offlineShop, saveOfflineShop, sendWaiting, setLinks, waiting } from "../../lib";
 import { LoadState, Note, Panel, useLoad } from "../../ui";
 import JoinForm from "../JoinForm";
@@ -82,7 +82,7 @@ export default function Manage() {
 }
 
 /** With no signal, the producer can still add customers. They are sent later. */
-function OfflineAdd({ token, name, products, retry }: { token: string; name: string; products: MyShop["products"]; retry: () => void }) {
+function OfflineAdd({ token, name, products, retry }: { token: string; name: string; products: Product[]; retry: () => void }) {
   const { t } = useTranslation();
   const [count, setCount] = useState(waiting(token).length);
   return (

@@ -6,6 +6,7 @@ import { BrowserRouter, Link, Outlet, Route, Routes } from "react-router-dom";
 import i18n, { currentLang } from "./i18n";
 import "./index.css";
 import Card from "./pages/Card";
+import Event from "./pages/Event";
 import Home from "./pages/Home";
 import Customers from "./pages/manage/Customers";
 import Details from "./pages/manage/Details";
@@ -14,6 +15,7 @@ import Orders from "./pages/manage/Orders";
 import Poster from "./pages/manage/Poster";
 import Products from "./pages/manage/Products";
 import OpenShop from "./pages/OpenShop";
+import Organiser from "./pages/Organiser";
 import Privacy from "./pages/Privacy";
 import Shop from "./pages/Shop";
 import Team from "./pages/Team";
@@ -69,6 +71,8 @@ createRoot(document.getElementById("root")!).render(
             <Route index element={<Home />} />
             <Route path="open" element={<OpenShop />} />
             <Route path="s/:slug" element={<Shop />} />
+            <Route path="e/:slug" element={<Event />} />
+            <Route path="o/:token" element={<Organiser />} />
             <Route path="c/:token" element={<Card />} />
             <Route path="m/:token" element={<Manage />}>
               <Route index element={<Orders />} />

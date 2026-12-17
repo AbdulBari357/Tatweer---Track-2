@@ -1,11 +1,11 @@
-import { MessageCircle, RotateCcw } from "lucide-react";
-import { useState } from "react";
+import { MessageCircle, RotateCcw, ThumbsDown, ThumbsUp } from "lucide-react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { api, type Card as CardData, type Order } from "../api";
+import { ApiError, api, type Card as CardData, type Order } from "../api";
 import { day, money } from "../i18n";
-import { setLinks, whatsapp } from "../lib";
-import { BasketPicker, Button, DeleteButton, Field, LoadState, Note, Panel, Tick, inputLook, orderLines, toItems, useAction, useLoad, type Basket } from "../ui";
+import { forgetCard, whatsapp } from "../lib";
+import { BasketPicker, Button, DeleteButton, Field, LoadState, Note, Panel, ReadyOn, Tick, inputLook, orderLines, toItems, useAction, useLoad, type Basket } from "../ui";
 
 /** The visitor's own page: order again, see past orders, control their data. */
 export default function Card() {
@@ -13,6 +13,10 @@ export default function Card() {
   const { t } = useTranslation();
   const isNew = useSearchParams()[0].has("new");
   const { data: card, error, reload } = useLoad(() => api.card(token), token);
+  const gone = error instanceof ApiError && error.status === 404;
+  useEffect(() => {
+    if (gone) forgetCard(token);
+  }, [gone, token]);
   if (!card) return <LoadState error={error} reload={reload} />;
 
   return (
@@ -22,6 +26,7 @@ export default function Card() {
         <h1 className="text-2xl font-bold text-clay">{t("card.hello", { name: card.name })}</h1>
         <Link to={`/s/${card.shop.slug}`} className="underline">{card.shop.name}</Link>
       </div>
+      {!isNew && <Feedback token={token} card={card} onDone={reload} />}
       <Reorder token={token} card={card} onDone={reload} />
       {card.orders.length > 0 && (
         <Panel title={t("card.orders")}>
@@ -30,6 +35,49 @@ export default function Card() {
       )}
       <MyData token={token} card={card} onDone={reload} />
     </>
+  );
+}
+
+/** One question about the latest delivered order. */
+function Feedback({ token, card, onDone }: { token: string; card: CardData; onDone: () => void }) {
+  const { t } = useTranslation();
+  const { busy, error, run } = useAction();
+  const [again, setAgain] = useState<boolean | null>(null);
+  const [comment, setComment] = useState("");
+  const [thanks, setThanks] = useState(false);
+  const order = card.orders.find((o) => o.status === "done");
+  if (thanks) return <Note>{t("feedback.thanks")}</Note>;
+  if (!order || order.again !== null) return null;
+  return (
+    <Panel title={t("feedback.question", { shop: card.shop.name })}>
+      <p className="text-sm text-soft">{day(order.created_on)} · {order.items.map((i) => i.name).join(" · ")}</p>
+      <div className="grid grid-cols-2 gap-2">
+        {([[true, "yes", ThumbsUp], [false, "no", ThumbsDown]] as const).map(([value, key, Icon]) => (
+          <Button key={key} kind={again === value ? "primary" : "secondary"} aria-pressed={again === value} onClick={() => setAgain(value)}>
+            <Icon aria-hidden className="size-5" />
+            {t(`feedback.${key}`)}
+          </Button>
+        ))}
+      </div>
+      {again !== null && (
+        <>
+          <Field label={t("feedback.comment")} hint={t("feedback.hint")} optional>
+            <textarea className={inputLook} rows={2} maxLength={300} value={comment} onChange={(e) => setComment(e.target.value)} />
+          </Field>
+          <Button
+            busy={busy}
+            onClick={() => run(async () => {
+              await api.giveFeedback(token, order.id, again, comment);
+              setThanks(true);
+              onDone();
+            })}
+          >
+            {t("feedback.send")}
+          </Button>
+        </>
+      )}
+      {error && <Note warn>{error}</Note>}
+    </Panel>
   );
 }
 
@@ -45,6 +93,9 @@ function Reorder({ token, card, onDone }: { token: string; card: CardData; onDon
   const items = toItems(basket);
   const product = (id: number) => shop.products.find((p) => p.id === id)!;
   const total = items.reduce((sum, i) => sum + product(i.product_id).price * i.qty, 0);
+  const ready = items.map((i) => product(i.product_id).ready_on ?? "").sort().at(-1); // the latest harvest chosen
+  const earliest = ready || new Date().toLocaleDateString("en-CA");
+  const tooEarly = wanted !== "" && wanted < earliest;
   const last = Object.fromEntries(
     (card.orders[0]?.items ?? []).filter((i) => shop.products.some((p) => p.id === i.product_id)).map((i) => [i.product_id, i.qty]),
   );
@@ -55,6 +106,7 @@ function Reorder({ token, card, onDone }: { token: string; card: CardData; onDon
       const text = [
         t("card.message", { id, name: card.name }),
         orderLines(items.map((i) => ({ ...i, name: product(i.product_id).name }))),
+        ready && t("card.message_ready", { date: day(ready) }),
         t("card.message_total", { total: money(total) }),
         wanted && t("card.message_date", { date: day(wanted) }),
         note,
@@ -80,16 +132,16 @@ function Reorder({ token, card, onDone }: { token: string; card: CardData; onDon
       <BasketPicker products={shop.products} value={basket} onChange={setBasket} />
       {items.length > 0 && (
         <>
-          <Field label={t("card.wanted")} optional>
-            <input type="date" className={inputLook} value={wanted} min={new Date().toLocaleDateString("en-CA")} onChange={(e) => setWanted(e.target.value)} />
+          <Field label={t("card.wanted")} error={tooEarly && "errors.too_early"} optional>
+            <input type="date" className={inputLook} value={wanted} min={earliest} onChange={(e) => setWanted(e.target.value)} />
           </Field>
           <Field label={t("card.note")} hint={t("card.note_hint")} optional>
             <textarea className={inputLook} rows={2} maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} />
           </Field>
           <p className="flex justify-between text-lg font-bold"><span>{t("card.total")}</span><span>{money(total)}</span></p>
-          <Button kind="whatsapp" busy={busy} onClick={send}>
+          <Button kind="whatsapp" busy={busy} disabled={tooEarly} onClick={send}>
             <MessageCircle aria-hidden className="size-5" />
-            {t("card.send")}
+            {t(ready ? "card.reserve" : "card.send")}
           </Button>
           <p className="text-sm text-soft">{t("card.pay_hint")}</p>
         </>
@@ -116,10 +168,13 @@ function Receipt({ order, shop }: { order: Order; shop: CardData["shop"] }) {
       <div className="mt-2 space-y-1 text-sm">
         <p>{t("card.order_no", { id: order.id })} · {shop.name} · {t("details.licence")}: {shop.licence || t("shop.no_licence")}</p>
         {order.items.map((i) => (
-          <p key={i.product_id} className="flex justify-between gap-3">
-            <span className="break-words">{i.qty} × {i.name}</span>
-            <span>{money(i.price * i.qty)}</span>
-          </p>
+          <div key={i.product_id}>
+            <p className="flex justify-between gap-3">
+              <span className="break-words">{i.qty} × {i.name}</span>
+              <span>{money(i.price * i.qty)}</span>
+            </p>
+            <ReadyOn date={i.ready_on} />
+          </div>
         ))}
         {order.wanted_on && <p>{t("card.message_date", { date: day(order.wanted_on) })}</p>}
         {order.note && <p className="break-words">{order.note}</p>}
@@ -151,7 +206,7 @@ function MyData({ token, card, onDone }: { token: string; card: CardData; onDone
         busy={busy}
         onDelete={() => run(async () => {
           await api.deleteCard(token);
-          setLinks((l) => delete l.cards[card.shop.slug]);
+          forgetCard(token);
           go("/", { replace: true });
         })}
       />

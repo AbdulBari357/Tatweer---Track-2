@@ -70,6 +70,7 @@ class ProductIn(Body):
     price: int = Field(ge=0, le=10_000_000)
     lasts_days: Optional[int] = Field(default=None, ge=1, le=730)
     available: bool = True
+    ready_on: Optional[date] = None
 
 
 class Item(Body):
@@ -94,6 +95,24 @@ class OrderIn(Body):
     items: Items = Field(min_length=1)
     wanted_on: Optional[date] = None
     note: str = Field(default="", max_length=300)
+
+
+class FeedbackIn(Body):
+    again: bool
+    comment: str = Field(default="", max_length=300)
+
+
+class EventIn(Body):
+    name: Name
+    town: Town
+    starts_on: date
+    ends_on: date
+
+    @model_validator(mode="after")
+    def ends_after_start(self):
+        if self.ends_on < self.starts_on:
+            raise ValueError("the event ends before it starts")
+        return self
 
 
 class VisitIn(Body):

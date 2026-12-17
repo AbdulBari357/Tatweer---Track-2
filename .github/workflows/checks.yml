@@ -1,0 +1,50 @@
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: test
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: server/requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      - name: Test on SQLite
+        run: python -m pytest -q
+      - name: Test on Postgres
+        run: python -m pytest -q
+        env:
+          TEST_DATABASE_URL: postgresql://postgres:test@localhost:5432/postgres
+
+  app:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the web app and server image
+        run: docker build -t return .
+      - name: Start it and open the demo shop
+        run: |
+          docker run -d --name return -p 8000:8000 -e DATABASE_URL=sqlite:////tmp/return.db return
+          curl --retry 20 --retry-delay 1 --retry-all-errors -fsS localhost:8000/api/health
+          curl -fsS localhost:8000/api/shops/demo
+          curl -fsS localhost:8000/s/demo | grep '<div id="root">'

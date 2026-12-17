@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: system-ui, "Segoe UI", Tahoma, "Noto Sans Arabic", sans-serif;
+  --color-clay: #7a2e1d;
+  --color-clay-dark: #5c2014;
+  --color-sand: #fbf6ee;
+  --color-line: #e3d5c0;
+  --color-ink: #2b1c14;
+  --color-soft: #6b584a;
+  --color-palm: #2f6b4f;
+}
+
+html {
+  font-size: 17px;
+  background: var(--color-sand);
+  color: var(--color-ink);
+}
+
+/* Woven band in the style of Al Sadu, the traditional weaving of the region. */
+.sadu {
+  height: 14px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='14'%3E%3Cpath fill='%232b1c14' d='M0 0h28v14H0z'/%3E%3Cpath fill='%23c2452d' d='M0 14 14 0l14 14z'/%3E%3Cpath fill='%23fbf6ee' d='M7 14l7-7 7 7z'/%3E%3Cpath fill='%232b1c14' d='M11 14l3-3 3 3z'/%3E%3C/svg%3E");
+}
+
+[data-invalid] :is(input, textarea, select) {
+  border-color: #b91c1c;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  :root {
+    background: none;
+  }
+  .poster, .poster * {
+    visibility: visible;
+    print-color-adjust: exact;
+  }
+  .poster {
+    position: fixed;
+    inset: 0 0 auto;
+    max-width: none;
+    border: 0;
+    zoom: 1.8;
+  }
+}

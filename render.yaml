@@ -1,0 +1,18 @@
+# Render: New > Blueprint > pick this repository, then fill in the values it asks for.
+services:
+  - type: web
+    name: return
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: CLIENT_IP_HEADER # set by Render's edge, used for rate limits
+        value: cf-connecting-ip
+      - key: DATABASE_URL # Supabase "Session pooler" connection string
+        sync: false
+      - key: TEAM_PASSWORD # 12 characters or more
+        sync: false
+      - key: SITE_URL # the address Render gives this service
+        sync: false
+      - key: VITE_PRIVACY_CONTACT # email shown in the privacy notice
+        sync: false

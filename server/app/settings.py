@@ -18,7 +18,7 @@ TEAM_PASSWORD = os.getenv("TEAM_PASSWORD", "")
 if not DATABASE_URL.startswith("sqlite") and len(TEAM_PASSWORD) < 12:
     TEAM_PASSWORD = ""  # online, a short password is easy to guess
 
-# Address used in link previews, e.g. https://return.onrender.com
+# Address used in link previews, e.g. https://awdah.onrender.com
 SITE_URL = os.getenv("SITE_URL", "http://localhost:8000").rstrip("/")
 # Header with the visitor's real address. Set only behind a proxy that overwrites it.
 CLIENT_IP_HEADER = os.getenv("CLIENT_IP_HEADER", "").lower()

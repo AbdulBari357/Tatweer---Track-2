@@ -1,7 +1,7 @@
 # Render: New > Blueprint > pick this repository, then fill in the values it asks for.
 services:
   - type: web
-    name: return
+    name: awdah # gives the address awdah.onrender.com
     runtime: docker
     plan: free
     region: frankfurt # nearest region to the UAE that Render offers

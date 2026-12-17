@@ -5,14 +5,14 @@ import ShopList from "../ShopList";
 import { api, type Festival } from "../api";
 import { day } from "../i18n";
 import { countVisit } from "../lib";
-import { LoadState, useLoad } from "../ui";
+import { LoadState, Title, useLoad } from "../ui";
 
 export function EventTitle({ event }: { event: Festival }) {
   const { t } = useTranslation();
   return (
     <div>
-      <h1 className="text-3xl leading-tight font-bold break-words text-clay">{event.name}</h1>
-      <p className="text-soft">{t(`towns.${event.town}`)} · {day(event.starts_on)} - {day(event.ends_on)}</p>
+      <Title>{event.name}</Title>
+      <p className="mt-1 text-soft">{t(`towns.${event.town}`)} · {day(event.starts_on)} - {day(event.ends_on)}</p>
     </div>
   );
 }

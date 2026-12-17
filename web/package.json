@@ -7,6 +7,8 @@
     "build": "tsc --noEmit && vite build"
   },
   "dependencies": {
+    "@fontsource/el-messiri": "^5.3.1",
+    "@fontsource/ibm-plex-sans-arabic": "^5.3.1",
     "i18next": "^26.7.2",
     "lucide-react": "^1.91.0",
     "qrcode.react": "^4.2.0",

@@ -2,6 +2,7 @@ import { BellRing, Download, Megaphone, MessageCircle, UserPlus } from "lucide-r
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api, type Customer } from "../../api";
+import { Coffee } from "../../art/art";
 import i18n, { day, money } from "../../i18n";
 import { addCustomer, saveCsv, whatsapp } from "../../lib";
 import { Button, DeleteButton, Field, Note, Panel, inputLook, look, useAction } from "../../ui";
@@ -100,10 +101,15 @@ export default function Customers() {
       {error && <Note warn>{error}</Note>}
 
       <Panel title={t("customers.all", { n: customers.length })}>
-        {customers.length === 0 && <p>{t("customers.none")}</p>}
+        {customers.length === 0 && (
+          <>
+            <Coffee className="mx-auto size-28" />
+            <p className="text-center text-soft">{t("customers.none")}</p>
+          </>
+        )}
         {customers.map((c) => (
           <details key={c.id} className="border-t border-line pt-3">
-            <summary className="cursor-pointer break-words">
+            <summary className="break-words">
               <span className="font-semibold">{c.name}</span> · {money(c.spent)}
             </summary>
             <div className="mt-2 space-y-2">

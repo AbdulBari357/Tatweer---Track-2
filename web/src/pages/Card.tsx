@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ApiError, api, type Card as CardData, type Order } from "../api";
+import dunes from "../art/dunes.svg";
 import { day, money } from "../i18n";
 import { forgetCard, whatsapp } from "../lib";
 import { BasketPicker, Button, DeleteButton, Field, LoadState, Note, Panel, ReadyOn, Tick, inputLook, orderLines, toItems, useAction, useLoad, type Basket } from "../ui";
@@ -22,18 +23,28 @@ export default function Card() {
   return (
     <>
       {isNew && <Note>{t("card.saved")}</Note>}
-      <div>
-        <h1 className="text-2xl font-bold text-clay">{t("card.hello", { name: card.name })}</h1>
-        <Link to={`/s/${card.shop.slug}`} className="underline">{card.shop.name}</Link>
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_25rem]">
+        <div className="space-y-5">
+          <div className="relative overflow-hidden rounded-3xl bg-dusk text-white shadow-card">
+            <img src={dunes} alt="" className="absolute inset-0 size-full object-cover object-right-bottom rtl:-scale-x-100" />
+            <div className="relative p-6 pb-20 sm:pb-24">
+              <h1 className="text-3xl leading-tight break-words">{t("card.hello", { name: card.name })}</h1>
+              <Link to={`/s/${card.shop.slug}`} className="mt-1 inline-block underline underline-offset-4">{card.shop.name}</Link>
+            </div>
+            <div aria-hidden className="sadu relative" />
+          </div>
+          {!isNew && <Feedback token={token} card={card} onDone={reload} />}
+          <Reorder token={token} card={card} onDone={reload} />
+        </div>
+        <div className="space-y-5">
+          {card.orders.length > 0 && (
+            <Panel title={t("card.orders")}>
+              {card.orders.map((o) => <Receipt key={o.id} order={o} shop={card.shop} />)}
+            </Panel>
+          )}
+          <MyData token={token} card={card} onDone={reload} />
+        </div>
       </div>
-      {!isNew && <Feedback token={token} card={card} onDone={reload} />}
-      <Reorder token={token} card={card} onDone={reload} />
-      {card.orders.length > 0 && (
-        <Panel title={t("card.orders")}>
-          {card.orders.map((o) => <Receipt key={o.id} order={o} shop={card.shop} />)}
-        </Panel>
-      )}
-      <MyData token={token} card={card} onDone={reload} />
     </>
   );
 }
@@ -138,7 +149,7 @@ function Reorder({ token, card, onDone }: { token: string; card: CardData; onDon
           <Field label={t("card.note")} hint={t("card.note_hint")} optional>
             <textarea className={inputLook} rows={2} maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} />
           </Field>
-          <p className="flex justify-between text-lg font-bold"><span>{t("card.total")}</span><span>{money(total)}</span></p>
+          <p className="flex items-baseline justify-between border-t border-line pt-4 font-display text-2xl"><span>{t("card.total")}</span><span>{money(total)}</span></p>
           <Button kind="whatsapp" busy={busy} disabled={tooEarly} onClick={send}>
             <MessageCircle aria-hidden className="size-5" />
             {t(ready ? "card.reserve" : "card.send")}
@@ -161,7 +172,7 @@ function Receipt({ order, shop }: { order: Order; shop: CardData["shop"] }) {
   const { t } = useTranslation();
   return (
     <details className="border-t border-line pt-3">
-      <summary className="cursor-pointer">
+      <summary>
         <span className="font-semibold">{day(order.created_on)}</span> · {money(order.total)} ·{" "}
         {t(order.source === "stall" ? "status.stall" : `status.${order.status}`)}
       </summary>

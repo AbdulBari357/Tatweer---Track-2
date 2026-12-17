@@ -6,13 +6,13 @@ import { ApiError, photoUrl, type Item, type Product, type Results } from "./api
 import { day, money, number } from "./i18n";
 
 const LOOKS = {
-  primary: "bg-clay text-white hover:bg-clay-dark",
-  secondary: "border border-clay bg-white text-clay hover:bg-sand",
-  whatsapp: "bg-palm text-white hover:brightness-90",
-  danger: "border border-red-700 bg-white text-red-700 hover:bg-red-50",
+  primary: "bg-clay text-white shadow-card hover:bg-clay-dark",
+  secondary: "border border-clay/35 bg-white text-clay hover:border-clay hover:bg-sand",
+  whatsapp: "bg-palm text-white shadow-card hover:brightness-90",
+  danger: "border border-red-700/35 bg-white text-red-700 hover:border-red-700 hover:bg-red-50",
 };
 export const look = (kind: keyof typeof LOOKS = "primary") =>
-  `flex min-h-12 w-full items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-center font-semibold disabled:opacity-50 ${LOOKS[kind]}`;
+  `flex min-h-12 w-full items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-center font-semibold transition [&>svg]:shrink-0 disabled:opacity-45 disabled:shadow-none ${LOOKS[kind]}`;
 
 export function Button({ kind, busy, children, ...props }: React.ComponentProps<"button"> & { kind?: keyof typeof LOOKS; busy?: boolean }) {
   return (
@@ -23,9 +23,16 @@ export function Button({ kind, busy, children, ...props }: React.ComponentProps<
   );
 }
 
+/** One column of forms or text, centred on wide screens. */
+export const NARROW = "mx-auto w-full max-w-2xl space-y-5";
+
+export const Title = ({ children }: { children: React.ReactNode }) => (
+  <h1 className="text-3xl leading-tight break-words md:text-4xl">{children}</h1>
+);
+
 export const Panel = ({ title, children }: { title?: string; children: React.ReactNode }) => (
-  <section className="space-y-3 rounded-xl border border-line bg-white p-4">
-    {title && <h2 className="text-lg font-bold">{title}</h2>}
+  <section className="space-y-4 rounded-2xl border border-line bg-white p-5 shadow-card">
+    {title && <h2 className="text-xl leading-snug">{title}</h2>}
     {children}
   </section>
 );
@@ -33,21 +40,22 @@ export const Panel = ({ title, children }: { title?: string; children: React.Rea
 export function Note({ warn, children }: { warn?: boolean; children: React.ReactNode }) {
   const Icon = warn ? TriangleAlert : Info;
   return (
-    <div role={warn ? "alert" : "status"} className={`flex gap-2 rounded-lg p-3 ${warn ? "bg-amber-100" : "bg-emerald-50"}`}>
-      <Icon aria-hidden className="mt-0.5 size-5 shrink-0" />
+    <div role={warn ? "alert" : "status"} className={`flex gap-3 rounded-xl border p-4 ${warn ? "border-honey/60 bg-honey/15" : "border-palm/15 bg-palm/7"}`}>
+      <Icon aria-hidden className={`mt-0.5 size-5 shrink-0 ${warn ? "text-clay" : "text-palm"}`} />
       <div className="min-w-0">{children}</div>
     </div>
   );
 }
 
-export const inputLook = "w-full rounded-lg border border-stone-400 bg-white px-3 py-2.5";
+export const inputLook =
+  "field min-h-12 w-full rounded-xl border border-[#a8968a] bg-white px-3.5 py-2.5 transition hover:border-clay file:me-3 file:rounded-lg file:border-0 file:bg-sand file:px-3 file:py-1 file:font-semibold file:text-clay";
 
 /** Label, optional hint and error around one input. `error` is a translation key. */
 export function Field(props: { label: string; hint?: string; error?: string | false; optional?: boolean; children: React.ReactNode }) {
   const { t } = useTranslation();
   return (
     <label className="block" data-invalid={props.error ? "" : undefined}>
-      <span className="mb-1 block font-semibold">
+      <span className="mb-1.5 block font-semibold">
         {props.label} {props.optional && <span className="font-normal text-soft">({t("ui.optional")})</span>}
       </span>
       {props.children}
@@ -81,11 +89,11 @@ export function Figures({ of, show }: { of: Results; show: (keyof Results)[] }) 
     return number(of[k]);
   };
   return (
-    <div className="grid grid-cols-2 gap-3">
+    <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line shadow-card sm:grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))]">
       {show.map((k) => (
-        <div key={k} className="rounded-xl border border-line bg-white p-3">
-          <p className="text-2xl font-bold text-clay">{text(k)}</p>
-          <p className="text-sm">{t(`orders.${k}`)}</p>
+        <div key={k} className="bg-white p-4 max-sm:last:odd:col-span-2">
+          <p className="font-display text-3xl leading-snug text-clay">{text(k)}</p>
+          <p className="text-sm leading-snug text-soft">{t(`orders.${k}`)}</p>
         </div>
       ))}
     </div>
@@ -99,18 +107,18 @@ export const toItems = (b: Basket): Item[] =>
 
 export function BasketPicker({ products, value, onChange }: { products: Product[]; value: Basket; onChange: (b: Basket) => void }) {
   const { t } = useTranslation();
-  const step = "grid size-10 place-items-center rounded-full border border-clay text-clay disabled:opacity-30";
+  const step = "grid size-10 place-items-center rounded-full border border-clay/40 text-clay transition hover:bg-sand disabled:opacity-30";
   return (
     <ul className="divide-y divide-line">
       {products.map((p) => {
         const qty = value[p.id] ?? 0;
         const set = (n: number) => onChange({ ...value, [p.id]: n });
         return (
-          <li key={p.id} className="flex items-center gap-3 py-2">
-            {p.has_photo && <img src={photoUrl(p.id)} alt="" className="size-12 rounded-lg object-cover" />}
+          <li key={p.id} className="flex items-center gap-2.5 py-3">
+            {p.has_photo && <img src={photoUrl(p.id)} alt="" className="size-14 rounded-xl object-cover" />}
             <div className="min-w-0 flex-1">
               <p className="font-semibold break-words">{p.name}</p>
-              <p className="text-sm text-soft">{money(p.price)} <bdi>{p.unit}</bdi></p>
+              <p className="flex flex-wrap gap-x-2 text-sm"><span className="font-semibold">{money(p.price)}</span><bdi className="text-soft">{p.unit}</bdi></p>
               <ReadyOn date={p.ready_on} />
             </div>
             <button type="button" className={step} onClick={() => set(qty - 1)} disabled={!qty} aria-label={t("ui.less", { name: p.name })}>
@@ -198,7 +206,7 @@ export function DeleteButton({ label, question, busy, onDelete }: { label: strin
   const [asking, setAsking] = useState(false);
   if (!asking) return <Button kind="danger" onClick={() => setAsking(true)}>{label}</Button>;
   return (
-    <div className="space-y-2 rounded-lg bg-red-50 p-3">
+    <div className="space-y-3 rounded-xl bg-red-50 p-4">
       <p>{question}</p>
       <div className="grid grid-cols-2 gap-2">
         <Button kind="danger" busy={busy} onClick={onDelete}>{t("ui.yes_delete")}</Button>

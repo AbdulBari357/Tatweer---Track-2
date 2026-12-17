@@ -2,7 +2,8 @@ import { Pencil, Plus } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
-import { api, photoUrl, type Product, type ProductDetails } from "../../api";
+import { api, type Product, type ProductDetails } from "../../api";
+import { Cover } from "../../art/art";
 import { money } from "../../i18n";
 import { parseNumber, toSmallJpeg } from "../../lib";
 import { Button, DeleteButton, Field, Note, Panel, ReadyOn, Tick, inputLook, useAction } from "../../ui";
@@ -32,17 +33,19 @@ export default function Products() {
         editing === p.id ? (
           <ProductForm key={p.id} product={p} onClose={close} />
         ) : (
-          <div key={p.id} className="flex items-center gap-3 rounded-xl border border-line bg-white p-3">
-            {p.has_photo && <img src={photoUrl(p.id)} alt="" className="size-16 rounded-lg object-cover" />}
+          <div key={p.id} className="flex items-center gap-4 rounded-2xl border border-line bg-white p-3 shadow-card">
+            <div className="size-18 shrink-0 overflow-hidden rounded-xl">
+              <Cover photo={p.has_photo ? p.id : null} of={p.kind === "experience" ? "experiences" : "product"} className="h-full" />
+            </div>
             <div className="min-w-0 flex-1">
               <p className="font-semibold break-words">{p.name}</p>
               <p className="text-sm text-soft">
-                {money(p.price)} <bdi>{p.unit}</bdi> {!p.available && <>· {t("products.hidden")}</>}
+                {money(p.price)} {p.unit && <>· <bdi>{p.unit}</bdi></>} {!p.available && <>· {t("products.hidden")}</>}
               </p>
               <ReadyOn date={p.ready_on} />
               {p.reserved > 0 && <p className="text-sm font-semibold">{t("products.reserved", { n: p.reserved })}</p>}
             </div>
-            <button type="button" onClick={() => setEditing(p.id)} aria-label={t("products.edit", { name: p.name })} className="grid size-12 place-items-center text-clay">
+            <button type="button" onClick={() => setEditing(p.id)} aria-label={t("products.edit", { name: p.name })} className="grid size-12 shrink-0 place-items-center rounded-full text-clay hover:bg-sand">
               <Pencil className="size-5" />
             </button>
           </div>
@@ -99,7 +102,7 @@ function ProductForm({ product, onClose }: { product?: Product; onClose: () => v
               type="button"
               aria-pressed={d.kind === kind}
               onClick={() => setD({ ...d, kind })}
-              className={`min-h-12 rounded-lg border px-2 font-semibold ${d.kind === kind ? "border-clay bg-clay text-white" : "border-line bg-white"}`}
+              className={`min-h-12 rounded-xl border px-2 font-semibold transition ${d.kind === kind ? "border-clay bg-clay text-white" : "border-line bg-white"}`}
             >
               {t(`products.${kind}`)}
             </button>

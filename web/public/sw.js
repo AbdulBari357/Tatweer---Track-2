@@ -1,6 +1,6 @@
 // Keeps the app itself on the phone, so a producer can add customers with no signal.
 // API answers are never stored here.
-const CACHE = "return-1";
+const CACHE = "return-2";
 
 async function saveApp() {
   const cache = await caches.open(CACHE);
@@ -21,7 +21,8 @@ self.addEventListener("fetch", (e) => {
       caches.match(e.request).then(async (hit) => {
         if (hit) return hit;
         const fresh = await fetch(e.request);
-        e.waitUntil(saveApp()); // a new version is out
+        const copy = fresh.clone();
+        e.waitUntil(saveApp().then(() => caches.open(CACHE)).then((c) => c.put(e.request, copy))); // a new version, font or picture
         return fresh;
       }),
     );

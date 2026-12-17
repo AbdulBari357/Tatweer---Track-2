@@ -3,6 +3,7 @@ import { Component, StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { useTranslation } from "react-i18next";
 import { BrowserRouter, Link, Outlet, Route, Routes } from "react-router-dom";
+import { Logo } from "./art/art";
 import i18n, { currentLang } from "./i18n";
 import "./index.css";
 import Card from "./pages/Card";
@@ -24,24 +25,26 @@ import { Button, Note } from "./ui";
 function Layout() {
   const { t } = useTranslation();
   return (
-    <div className="mx-auto flex min-h-screen max-w-2xl flex-col">
-      <header className="flex items-center justify-between bg-clay px-4 py-2 text-white">
-        <Link to="/" className="py-1 text-xl font-bold">{t("app.name")}</Link>
-        <button
-          type="button"
-          onClick={() => i18n.changeLanguage(currentLang() === "ar" ? "en" : "ar")}
-          className="flex items-center gap-2 rounded-lg px-2 py-2"
-        >
-          <Languages aria-hidden className="size-5" />
-          {t("app.other_language")}
-        </button>
+    <div className="flex min-h-dvh flex-col">
+      <header className="page bg-dusk text-white">
+        <div className="flex items-center justify-between py-2.5">
+          <Link to="/" className="flex items-center gap-2.5 font-display text-2xl"><Logo />{t("app.name")}</Link>
+          <button
+            type="button"
+            onClick={() => i18n.changeLanguage(currentLang() === "ar" ? "en" : "ar")}
+            className="flex min-h-11 items-center gap-2 rounded-full border border-white/25 px-4 text-sm hover:bg-white/10"
+          >
+            <Languages aria-hidden className="size-4" />
+            {t("app.other_language")}
+          </button>
+        </div>
       </header>
       <div aria-hidden className="sadu" />
-      <main className="flex-1 space-y-4 p-4">
+      <main className="page flex-1 py-6 md:py-9">
         <Outlet />
       </main>
-      <footer className="p-4 text-center text-soft">
-        <Link to="/privacy" className="underline">{t("app.privacy")}</Link>
+      <footer className="border-t border-line px-4 py-6 text-center text-sm text-soft">
+        <Link to="/privacy" className="underline underline-offset-4 hover:text-clay">{t("app.privacy")}</Link>
       </footer>
     </div>
   );

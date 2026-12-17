@@ -1,30 +1,148 @@
 @import "tailwindcss";
 
-@theme {
-  --font-sans: system-ui, "Segoe UI", Tahoma, "Noto Sans Arabic", sans-serif;
-  --color-clay: #7a2e1d;
-  --color-clay-dark: #5c2014;
-  --color-sand: #fbf6ee;
-  --color-line: #e3d5c0;
-  --color-ink: #2b1c14;
-  --color-soft: #6b584a;
-  --color-palm: #2f6b4f;
+/* Fonts are served from the app itself. El Messiri for headings, IBM Plex Sans Arabic for text. */
+@font-face {
+  font-family: "El Messiri";
+  font-weight: 600;
+  font-display: swap;
+  src: url("@fontsource/el-messiri/files/el-messiri-arabic-600-normal.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC;
+}
+@font-face {
+  font-family: "El Messiri";
+  font-weight: 600;
+  font-display: swap;
+  src: url("@fontsource/el-messiri/files/el-messiri-latin-600-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+2000-200B, U+2010-206F, U+20AC;
+}
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  font-weight: 400;
+  font-display: swap;
+  src: url("@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-400-normal.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC;
+}
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  font-weight: 400;
+  font-display: swap;
+  src: url("@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-latin-400-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+2000-200B, U+2010-206F, U+20AC;
+}
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  font-weight: 600;
+  font-display: swap;
+  src: url("@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-600-normal.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC;
+}
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  font-weight: 600;
+  font-display: swap;
+  src: url("@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-latin-600-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+2000-200B, U+2010-206F, U+20AC;
 }
 
-html {
-  font-size: 17px;
-  background: var(--color-sand);
-  color: var(--color-ink);
+@theme {
+  --font-sans: "IBM Plex Sans Arabic", system-ui, "Segoe UI", Tahoma, sans-serif;
+  --font-display: "El Messiri", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --color-dusk: #2a1410;
+  --color-clay: #7a2e1d;
+  --color-clay-dark: #5c2014;
+  --color-honey: #e3a54a;
+  --color-sand: #f8f5f1;
+  --color-line: #e8dfd4;
+  --color-ink: #2b1c16;
+  --color-soft: #6d5b50;
+  --color-palm: #1f6149;
+  --shadow-card: 0 1px 2px rgb(42 20 16 / 0.04), 0 6px 20px -12px rgb(42 20 16 / 0.18);
+}
+
+@layer base {
+  html {
+    font-size: 17px;
+    background: var(--color-sand);
+    color: var(--color-ink);
+    -webkit-tap-highlight-color: transparent;
+  }
+  h1, h2 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    text-wrap: balance;
+  }
+  :lang(ar) {
+    line-height: 1.7;
+  }
+  a, button, summary, input, select, textarea {
+    outline-offset: 2px;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-clay);
+  }
+  .bg-dusk :focus-visible {
+    outline-color: var(--color-honey);
+  }
+  summary {
+    position: relative;
+    padding-inline-end: 2rem;
+    cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary::after {
+    content: "";
+    position: absolute;
+    inset-inline-end: 0;
+    top: 0.4rem;
+    width: 1rem;
+    height: 1rem;
+    background: url("./art/chevron.svg");
+    transition: rotate 0.15s;
+  }
+  details[open] > summary::after {
+    rotate: 180deg;
+  }
+}
+
+/* Content stays in a readable column. `.full` reaches both edges of the screen. */
+.page {
+  display: grid;
+  grid-template-columns: [full-start] minmax(1rem, 1fr) [content-start] minmax(0, 66rem) [content-end] minmax(1rem, 1fr) [full-end];
+  align-content: start;
+  row-gap: 1.25rem;
+}
+.page > * {
+  grid-column: content;
+}
+.page > .full {
+  grid-column: full;
 }
 
 /* Woven band in the style of Al Sadu, the traditional weaving of the region. */
 .sadu {
-  height: 14px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='14'%3E%3Cpath fill='%232b1c14' d='M0 0h28v14H0z'/%3E%3Cpath fill='%23c2452d' d='M0 14 14 0l14 14z'/%3E%3Cpath fill='%23fbf6ee' d='M7 14l7-7 7 7z'/%3E%3Cpath fill='%232b1c14' d='M11 14l3-3 3 3z'/%3E%3C/svg%3E");
+  height: 16px;
+  background: url("./art/sadu.svg") center / 48px 16px;
 }
 
+select.field {
+  appearance: none;
+  padding-inline-end: 2.5rem;
+  background: white url("./art/chevron.svg") right 0.9rem center / 1rem no-repeat;
+}
+[dir="rtl"] select.field {
+  background-position: left 0.9rem center;
+}
 [data-invalid] :is(input, textarea, select) {
   border-color: #b91c1c;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
 }
 
 @media print {
@@ -41,8 +159,9 @@ html {
   .poster {
     position: fixed;
     inset: 0 0 auto;
-    max-width: none;
-    border: 0;
-    zoom: 1.8;
+    max-width: 24rem;
+    margin: auto;
+    box-shadow: none;
+    zoom: 1.45;
   }
 }

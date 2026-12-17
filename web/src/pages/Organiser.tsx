@@ -18,9 +18,11 @@ export default function Organiser() {
       <Note>{t("event.private")}</Note>
       <Figures of={event.results} show={["scans", "customers", "repeat_orders", "repeat_income", "would_order_again"]} />
       <p className="text-sm text-soft">{t("event.counting")}</p>
-      <h2 className="text-xl font-bold">{t("event.poster_title")}</h2>
-      <QrPoster name={event.name} path={`/e/${event.slug}`} text="event.poster" />
-      <h2 className="text-xl font-bold">{t("event.stalls", { n: event.shops.length })}</h2>
+      <h2 className="text-2xl">{t("event.poster_title")}</h2>
+      <div className="mx-auto w-full max-w-sm space-y-3">
+        <QrPoster name={event.name} path={`/e/${event.slug}`} text="event.poster" />
+      </div>
+      <h2 className="text-2xl">{t("event.stalls", { n: event.shops.length })}</h2>
       <p>{t("event.how_to_join")}</p>
       <ShopList shops={event.shops} />
     </>

@@ -20,57 +20,59 @@ export default function TeamEvents({ password }: { password: string }) {
 
   return (
     <>
-      <h2 className="text-xl font-bold">{t("event.title")}</h2>
+      <h2 className="pt-4 text-2xl">{t("event.title")}</h2>
       {!events && <LoadState error={failed} reload={reload} />}
-      {events?.map((e) => (
-        <Panel key={e.slug}>
-          <Link to={`/e/${e.slug}`} className="font-bold break-words underline">{e.name}</Link>
-          <p className="text-sm text-soft">{t(`towns.${e.town}`)} · {day(e.starts_on)} - {day(e.ends_on)}</p>
-          <Button kind="secondary" onClick={() => navigator.clipboard.writeText(`${location.origin}/o/${e.token}`).then(() => setCopied(e.slug))}>
-            {copied === e.slug ? <Check aria-hidden className="size-5" /> : <Copy aria-hidden className="size-5" />}
-            {t(copied === e.slug ? "ui.copied" : "event.copy_organiser")}
-          </Button>
-          <DeleteButton
-            label={t("event.delete")}
-            question={t("event.delete_question")}
+      <div className="grid items-start gap-5 md:grid-cols-2">
+        {events?.map((e) => (
+          <Panel key={e.slug}>
+            <Link to={`/e/${e.slug}`} className="font-display text-xl break-words underline decoration-clay/40 underline-offset-4">{e.name}</Link>
+            <p className="text-sm text-soft">{t(`towns.${e.town}`)} · {day(e.starts_on)} - {day(e.ends_on)}</p>
+            <Button kind="secondary" onClick={() => navigator.clipboard.writeText(`${location.origin}/o/${e.token}`).then(() => setCopied(e.slug))}>
+              {copied === e.slug ? <Check aria-hidden className="size-5" /> : <Copy aria-hidden className="size-5" />}
+              {t(copied === e.slug ? "ui.copied" : "event.copy_organiser")}
+            </Button>
+            <DeleteButton
+              label={t("event.delete")}
+              question={t("event.delete_question")}
+              busy={busy}
+              onDelete={() => run(async () => {
+                await api.deleteEvent(password, e.slug);
+                await reload();
+              })}
+            />
+          </Panel>
+        ))}
+        <Panel title={t("event.add")}>
+          <Field label={t("event.name")}>
+            <input className={inputLook} value={d.name} maxLength={80} onChange={set("name")} />
+          </Field>
+          <Field label={t("details.town")}>
+            <select className={inputLook} value={d.town} onChange={set("town")}>
+              {TOWNS.map((c) => <option key={c} value={c}>{t(`towns.${c}`)}</option>)}
+            </select>
+          </Field>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label={t("event.starts")}>
+              <input type="date" className={inputLook} value={d.starts_on} onChange={set("starts_on")} />
+            </Field>
+            <Field label={t("event.ends")}>
+              <input type="date" className={inputLook} value={d.ends_on} min={d.starts_on} onChange={set("ends_on")} />
+            </Field>
+          </div>
+          {error && <Note warn>{error}</Note>}
+          <Button
             busy={busy}
-            onDelete={() => run(async () => {
-              await api.deleteEvent(password, e.slug);
+            disabled={!ready}
+            onClick={() => run(async () => {
+              await api.addEvent(password, d);
+              setD(EMPTY);
               await reload();
             })}
-          />
+          >
+            {t("event.add")}
+          </Button>
         </Panel>
-      ))}
-      <Panel title={t("event.add")}>
-        <Field label={t("event.name")}>
-          <input className={inputLook} value={d.name} maxLength={80} onChange={set("name")} />
-        </Field>
-        <Field label={t("details.town")}>
-          <select className={inputLook} value={d.town} onChange={set("town")}>
-            {TOWNS.map((c) => <option key={c} value={c}>{t(`towns.${c}`)}</option>)}
-          </select>
-        </Field>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Field label={t("event.starts")}>
-            <input type="date" className={inputLook} value={d.starts_on} onChange={set("starts_on")} />
-          </Field>
-          <Field label={t("event.ends")}>
-            <input type="date" className={inputLook} value={d.ends_on} min={d.starts_on} onChange={set("ends_on")} />
-          </Field>
-        </div>
-        {error && <Note warn>{error}</Note>}
-        <Button
-          busy={busy}
-          disabled={!ready}
-          onClick={() => run(async () => {
-            await api.addEvent(password, d);
-            setD(EMPTY);
-            await reload();
-          })}
-        >
-          {t("event.add")}
-        </Button>
-      </Panel>
+      </div>
     </>
   );
 }

@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
 import { api } from "../api";
 import { setLinks } from "../lib";
-import { Panel, Tick } from "../ui";
+import { NARROW, Panel, Tick, Title } from "../ui";
 import ShopForm from "./ShopForm";
 
 export default function OpenShop() {
@@ -12,8 +12,8 @@ export default function OpenShop() {
   const [agreed, setAgreed] = useState({ consent: false, responsible: false, consent_transfer: false });
 
   return (
-    <>
-      <h1 className="text-2xl font-bold text-clay">{t("open.title")}</h1>
+    <div className={NARROW}>
+      <Title>{t("open.title")}</Title>
       <p>{t("open.intro")}</p>
       <ShopForm
         submit={t("open.submit")}
@@ -35,6 +35,6 @@ export default function OpenShop() {
           </Panel>
         )}
       </ShopForm>
-    </>
+    </div>
   );
 }

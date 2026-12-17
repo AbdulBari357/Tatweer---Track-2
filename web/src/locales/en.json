@@ -50,6 +50,12 @@
   "home": {
     "title": "Take Al Dhafra home, and order it again.",
     "intro": "Scan the code at a stall to keep in touch with the family you bought from. Order again from anywhere, straight from them.",
+    "step_1": "Scan at the stall",
+    "step_1_text": "Point your camera at the seller's code.",
+    "step_2": "Keep your card",
+    "step_2_text": "It stays on your phone. No app to install.",
+    "step_3": "Order again",
+    "step_3_text": "Choose what you miss and send it on WhatsApp.",
     "my_card": "My card: {{name}}",
     "my_shop": "Open my shop",
     "open": "I am a producer: open a shop",

@@ -2,6 +2,7 @@ import { Check, Copy, Printer } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Logo } from "./art/art";
 import i18n from "./i18n";
 import { Button } from "./ui";
 
@@ -13,11 +14,14 @@ export default function QrPoster({ name, path, text, offer }: { name: string; pa
 
   return (
     <>
-      <div className="poster mx-auto flex max-w-sm flex-col items-center rounded-xl border border-line bg-white pb-6 text-center">
-        <div className="sadu w-full rounded-t-xl" />
-        <p className="mt-5 px-4 text-2xl font-bold break-words text-clay">{name}</p>
+      <div className="poster mx-auto flex max-w-sm flex-col items-center overflow-hidden rounded-3xl border border-line bg-white pb-7 text-center shadow-card">
+        <div className="grid w-full place-items-center gap-2 bg-dusk px-4 py-5 text-white">
+          <Logo className="size-14" />
+          <p className="font-display text-2xl leading-snug break-words">{name}</p>
+        </div>
+        <div className="sadu w-full" />
         {(["ar", "en"] as const).map((lang) => (
-          <p key={lang} lang={lang} dir={lang === "ar" ? "rtl" : "ltr"} className="mt-2 px-4 text-xl font-semibold">
+          <p key={lang} lang={lang} dir={lang === "ar" ? "rtl" : "ltr"} className="mt-3 px-4 font-display text-xl leading-snug">
             {i18n.getFixedT(lang)(text)}
           </p>
         ))}

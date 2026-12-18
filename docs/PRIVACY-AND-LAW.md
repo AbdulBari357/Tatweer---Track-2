@@ -1,4 +1,10 @@
-# Privacy, UAE law and security
+<p align="center"><img src="../web/public/icon.svg" width="56" alt="Awdah logo"></p>
+
+<h1 align="center">Privacy, UAE law and security</h1>
+
+<p align="center"><a href="../README.md">Awdah | عودة</a></p>
+
+<img src="sadu-band.svg" width="100%" alt="">
 
 This shows how Awdah was designed around UAE rules. It is not legal advice, and no lawyer has reviewed it yet.
 

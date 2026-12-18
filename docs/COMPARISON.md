@@ -1,4 +1,10 @@
-# What already exists
+<p align="center"><img src="../web/public/icon.svg" width="56" alt="Awdah logo"></p>
+
+<h1 align="center">What already exists</h1>
+
+<p align="center"><a href="../README.md">Awdah | عودة</a></p>
+
+<img src="sadu-band.svg" width="100%" alt="">
 
 | Service | What it does | What is missing for an Al Dhafra stall |
 | --- | --- | --- |

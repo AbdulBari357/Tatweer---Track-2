@@ -6,6 +6,8 @@
 
 <p align="center"><strong>Live: <a href="https://awdah.onrender.com">awdah.onrender.com</a></strong></p>
 
+<img src="docs/sadu-band.svg" width="100%" alt="">
+
 ![Awdah home page](docs/screenshots/home.png)
 
 Visitors buy dates, honey or crafts at a stall in Al Dhafra, drive home, and the producer never hears from them again. Awdah keeps that link: the visitor scans a code at the stall and can order again from home.

@@ -154,6 +154,6 @@ The design takes its colours from Liwa at dusk and its patterns from Al Sadu wea
 
 ## Licence
 
-© 2026 CODEV - Alpha. All rights reserved.
+[MIT](LICENSE), © 2026 CODEV - Alpha.
 
 The fonts, El Messiri and IBM Plex Sans Arabic, are under the SIL Open Font License.

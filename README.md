@@ -144,6 +144,14 @@ docs           Privacy and law, comparison, screenshots
 
 The design takes its colours from Liwa at dusk and its patterns from Al Sadu weaving. The logo joins two woven hooks: the producer and the visitor, each turning back to the other.
 
+## Pitch deck
+
+[docs/pitch-deck.pdf](docs/pitch-deck.pdf), 8 slides.
+
+## AI tools used
+
+**Claude Code (Anthropic)** helped with the code, tests, design and documentation. The app itself uses no AI.
+
 ## Licence
 
 © 2026 CODEV - Alpha. All rights reserved.

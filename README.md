@@ -144,7 +144,9 @@ docs           Privacy and law, comparison, screenshots
 
 The design takes its colours from Liwa at dusk and its patterns from Al Sadu weaving. The logo joins two woven hooks: the producer and the visitor, each turning back to the other.
 
-## Pitch deck
+## Demo video and pitch deck
+
+[docs/demo.mp4](docs/demo.mp4), under a minute.
 
 [docs/pitch-deck.pdf](docs/pitch-deck.pdf), 8 slides.
 
